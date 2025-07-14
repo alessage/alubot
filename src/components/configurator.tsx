@@ -1,30 +1,17 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
-import { ConfigurationPanel } from '@/components/configuration-panel';
 import { ChatPanel } from '@/components/chat-panel';
-import type { Message, Slide } from '@/lib/types';
+import type { Message } from '@/lib/types';
 import type { DisplayContentOutput } from "@/ai/flows/dynamic-content-display";
 import { getResponse } from '@/app/actions';
+import { Card } from './ui/card';
 
 const genId = () => Date.now().toString(36) + Math.random().toString(36).substring(2);
-
-const ALL_SLIDES: Slide[] = [
-  { image: 'https://placehold.co/1200x800.png', title: 'Welcome to Alumotion', description: 'Your partner in industrial automation.', hint: 'automation solution' },
-  { image: 'https://placehold.co/1200x800.png', title: 'Robotics & Handling', description: 'Advanced solutions for material handling and assembly.', hint: 'robotics handling' },
-  { image: 'https://placehold.co/1200x800.png', title: 'Linear Motion Systems', description: 'Precision and speed with our linear actuators and guides.', hint: 'linear motion' },
-  { image: 'https://placehold.co/1200x800.png', title: 'Conveyor Systems', description: 'Flexible and efficient transport for any production line.', hint: 'conveyor systems' },
-  { image: 'https://placehold.co/1200x800.png', title: 'Machine Guarding', description: 'Safety solutions to protect your personnel and equipment.', hint: 'machine guarding' },
-  { image: 'https://placehold.co/1200x800.png', title: 'Let\'s Talk About Your Project', description: 'Provide us with some details to get a tailored quote.', hint: 'project quote' },
-];
 
 export function Configurator() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [sessionId, setSessionId] = useState<string>('');
-  const [currentContent, setCurrentContent] = useState<DisplayContentOutput>({
-    contentType: 'slide',
-    slideNumber: 0,
-  });
   const [isBotTyping, setIsBotTyping] = useState(true);
 
   const startConversation = useCallback(async () => {
@@ -41,7 +28,6 @@ export function Configurator() {
           content: content,
         },
       ]);
-      setCurrentContent(content);
     } catch (error) {
       console.error("Failed to start conversation:", error);
       setMessages([{
@@ -75,7 +61,6 @@ export function Configurator() {
         content: content,
       };
       setMessages(prev => [...prev, botMessage]);
-      setCurrentContent(content);
     } catch (error) {
       console.error("Failed to get response:", error);
       const errorMessage: Message = {
@@ -90,17 +75,14 @@ export function Configurator() {
   };
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 h-dvh w-full bg-background text-foreground font-body">
-      <div className="lg:col-span-3 h-full p-4 md:p-6 lg:p-8 hidden md:block">
-        <ConfigurationPanel content={currentContent} slides={ALL_SLIDES} />
-      </div>
-      <div className="md:col-span-1 lg:col-span-2 h-full border-l border-border flex flex-col">
+    <Card className="w-full max-w-4xl mx-auto shadow-2xl rounded-2xl overflow-hidden">
+      <div className="h-[70vh] flex flex-col">
         <ChatPanel
           messages={messages}
           onSendMessage={handleSendMessage}
           isBotTyping={isBotTyping}
         />
       </div>
-    </div>
+    </Card>
   );
 }

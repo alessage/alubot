@@ -34,7 +34,7 @@ export function ChatPanel({ messages, onSendMessage, isBotTyping }: ChatPanelPro
   };
 
   return (
-    <div className="flex flex-col h-dvh bg-secondary/30">
+    <div className="flex flex-col h-full bg-secondary/30">
       <header className="p-4 border-b border-border bg-card flex items-center justify-between shadow-sm">
         <AlumotionLogo className="h-8 w-auto"/>
         <h2 className="text-lg font-headline font-semibold text-right text-muted-foreground">Assistant</h2>
