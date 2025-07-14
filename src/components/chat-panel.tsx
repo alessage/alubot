@@ -39,8 +39,8 @@ export function ChatPanel({ messages, onSendMessage, isBotTyping }: ChatPanelPro
         <AlumotionLogo className="h-8 w-auto"/>
         <h2 className="text-lg font-headline font-semibold text-right text-muted-foreground">Assistant</h2>
       </header>
-      <ScrollArea className="flex-1" viewportRef={scrollViewportRef}>
-        <div className="p-4 space-y-6">
+      <ScrollArea className="flex-1">
+        <div className="p-4 space-y-6" ref={scrollViewportRef}>
           {messages.map((msg) => (
             <ChatMessage key={msg.id} message={msg} />
           ))}
