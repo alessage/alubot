@@ -50,7 +50,7 @@ const voiceflowIntegrationFlow = ai.defineFlow(
       {
         method: 'POST',
         headers: {
-          'Authorization': `VF-API-KEY ${api_key}`,
+          'Authorization': `VF.DM.${api_key}`,
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
