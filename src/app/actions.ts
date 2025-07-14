@@ -38,7 +38,9 @@ export async function getResponse(
   const trace = voiceflowResult.response as any[];
   
   if (Array.isArray(trace) && trace.length > 0) {
-    const textTrace = trace.find(t => t.type === 'text' || t.type === 'speak');
+    // Find the last text or speak trace
+    const reversedTrace = [...trace].reverse();
+    const textTrace = reversedTrace.find(t => t.type === 'text' || t.type === 'speak');
     if (textTrace) {
         botResponseText = textTrace.payload.message;
     } else if (trace.some(t => t.type === 'end')) {
