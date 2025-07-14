@@ -1,0 +1,67 @@
+'use client';
+
+import { useState, useRef, useEffect } from 'react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { SendHorizonal } from 'lucide-react';
+import type { Message } from '@/lib/types';
+import { ChatMessage } from './chat-message';
+import { AlumotionLogo } from './logo';
+
+interface ChatPanelProps {
+  messages: Message[];
+  onSendMessage: (text: string) => void;
+  isBotTyping: boolean;
+}
+
+export function ChatPanel({ messages, onSendMessage, isBotTyping }: ChatPanelProps) {
+  const [input, setInput] = useState('');
+  const scrollViewportRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (scrollViewportRef.current) {
+      scrollViewportRef.current.scrollTo({ top: scrollViewportRef.current.scrollHeight, behavior: 'smooth' });
+    }
+  }, [messages, isBotTyping]);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (input.trim()) {
+      onSendMessage(input);
+      setInput('');
+    }
+  };
+
+  return (
+    <div className="flex flex-col h-dvh bg-secondary/30">
+      <header className="p-4 border-b border-border bg-card flex items-center justify-between shadow-sm">
+        <AlumotionLogo className="h-8 w-auto"/>
+        <h2 className="text-lg font-headline font-semibold text-right text-muted-foreground">Assistant</h2>
+      </header>
+      <ScrollArea className="flex-1" viewportRef={scrollViewportRef}>
+        <div className="p-4 space-y-6">
+          {messages.map((msg) => (
+            <ChatMessage key={msg.id} message={msg} />
+          ))}
+          {isBotTyping && <ChatMessage message={{ id: 'typing', sender: 'bot', isLoading: true }} />}
+        </div>
+      </ScrollArea>
+      <div className="p-4 border-t border-border bg-card">
+        <form onSubmit={handleSubmit} className="flex gap-2">
+          <Input
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            placeholder="Ask about our solutions..."
+            className="flex-1 text-base"
+            disabled={isBotTyping}
+            aria-label="Chat input"
+          />
+          <Button type="submit" size="icon" aria-label="Send message" disabled={isBotTyping || !input.trim()}>
+            <SendHorizonal />
+          </Button>
+        </form>
+      </div>
+    </div>
+  );
+}
