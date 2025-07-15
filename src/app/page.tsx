@@ -47,23 +47,23 @@ const advantages = [
 
 const solutions = {
   plugAndPlay: [
-    { title: 'Smerigliatura', image: 'https://marcog340.sg-host.com/wp-content/uploads/2024/06/soluzioni-smerigliatura.jpg', hint: 'grinding robot' },
-    { title: 'Saldatura', image: 'https://marcog340.sg-host.com/wp-content/uploads/2024/06/soluzioni-saldatura.jpg', hint: 'welding robot' },
-    { title: 'Avvitatura', image: 'https://marcog340.sg-host.com/wp-content/uploads/2024/06/soluzioni-avvitatura.jpg', hint: 'screwing robot' },
+    { title: 'Smerigliatura', image: 'https://placehold.co/600x400.png', hint: 'grinding robot' },
+    { title: 'Saldatura', image: 'https://placehold.co/600x400.png', hint: 'welding robot' },
+    { title: 'Avvitatura', image: 'https://placehold.co/600x400.png', hint: 'screwing robot' },
   ],
   nonPlugAndPlay: [
-    { title: 'Asservimento Macchine', image: 'https://marcog340.sg-host.com/wp-content/uploads/2024/06/soluzioni-asservimento.jpg', hint: 'machine tending' },
-    { title: 'Controllo Qualità', image: 'https://marcog340.sg-host.com/wp-content/uploads/2024/06/soluzioni-controllo-qualita.jpg', hint: 'quality control robot' },
-    { title: 'Packaging e Pallettizzazione', image: 'https://marcog340.sg-host.com/wp-content/uploads/2024/06/soluzioni-packaging.jpg', hint: 'packaging robot' },
-    { title: 'Assemblaggio', image: 'https://marcog340.sg-host.com/wp-content/uploads/2024/06/soluzioni-assemblaggio.jpg', hint: 'assembly robot' },
-    { title: 'Incollaggio e Fissaggio', image: 'https://marcog340.sg-host.com/wp-content/uploads/2024/06/soluzioni-incollaggio.jpg', hint: 'gluing robot' },
-    { title: 'Pick & Place', image: 'https://marcog340.sg-host.com/wp-content/uploads/2024/06/soluzioni-pick-place.jpg', hint: 'pick place robot' },
+    { title: 'Asservimento Macchine', image: 'https://placehold.co/600x400.png', hint: 'machine tending' },
+    { title: 'Controllo Qualità', image: 'https://placehold.co/600x400.png', hint: 'quality control robot' },
+    { title: 'Packaging e Pallettizzazione', image: 'https://placehold.co/600x400.png', hint: 'packaging robot' },
+    { title: 'Assemblaggio', image: 'https://placehold.co/600x400.png', hint: 'assembly robot' },
+    { title: 'Incollaggio e Fissaggio', image: 'https://placehold.co/600x400.png', hint: 'gluing robot' },
+    { title: 'Pick & Place', image: 'https://placehold.co/600x400.png', hint: 'pick place robot' },
   ],
   other: [
-      { title: 'Sistemi di visione', image: 'https://marcog340.sg-host.com/wp-content/uploads/2024/06/soluzioni-sistemi-visione.jpg', hint: 'vision systems' },
-      { title: 'Marcatura laser', image: 'https://marcog340.sg-host.com/wp-content/uploads/2024/06/soluzioni-marcatura-laser.jpg', hint: 'laser marking' },
-      { title: 'Isole robotizzate personalizzate', image: 'https://marcog340.sg-host.com/wp-content/uploads/2024/06/soluzioni-isole-robotizzate.jpg', hint: 'robotic cells' },
-      { title: 'Software', image: 'https://marcog340.sg-host.com/wp-content/uploads/2024/06/soluzioni-software.jpg', hint: 'industrial software' },
+      { title: 'Sistemi di visione', image: 'https://placehold.co/600x400.png', hint: 'vision systems' },
+      { title: 'Marcatura laser', image: 'https://placehold.co/600x400.png', hint: 'laser marking' },
+      { title: 'Isole robotizzate personalizzate', image: 'https://placehold.co/600x400.png', hint: 'robotic cells' },
+      { title: 'Software', image: 'https://placehold.co/600x400.png', hint: 'industrial software' },
   ]
 };
 
@@ -140,45 +140,43 @@ export default function Home() {
 
   useEffect(() => {
     const startConversation = async () => {
-        if (isChatOpen) {
-          if (initialMessage) {
-              handleSendMessage(initialMessage, true);
-              setInitialMessage(null); 
-          } 
-          else if (messages.length === 0) {
-              // This is the initial "welcome" message. It should bypass Genkit.
-              setIsBotTyping(true);
-              try {
-                // We force agent mode to false for the very first message.
-                const { content, botResponseText, buttons, source } = await getResponse(sessionId, 'start_conversation', false);
-                const botMessage: Message = {
-                    id: genId(),
-                    sender: 'bot',
-                    text: botResponseText,
-                    buttons: buttons,
-                    shouldCaptureLead: content.shouldCaptureLead,
-                    source: source,
-                };
-                setMessages(prev => [...prev, botMessage]);
-                setDynamicContent(content);
-              } catch (error) {
-                  console.error("Impossibile ottenere una risposta:", error);
-                  const errorMessage: Message = {
-                    id: genId(),
-                    sender: 'bot',
-                    text: 'Spiacenti, ho riscontrato un errore. Riprova.',
-                    source: 'voiceflow',
-                  };
-                  setMessages(prev => [...prev, errorMessage]);
-              } finally {
-                  setIsBotTyping(false);
-              }
-          }
+      // This effect should only run once when the chat opens, if there's no initial message and no existing messages.
+      if (isChatOpen && !initialMessage && messages.length === 0) {
+        setIsBotTyping(true);
+        try {
+          // Force agent mode to false for the very first welcome message.
+          const { content, botResponseText, buttons, source } = await getResponse(sessionId, 'start_conversation', false);
+          const botMessage: Message = {
+            id: genId(),
+            sender: 'bot',
+            text: botResponseText,
+            buttons: buttons,
+            shouldCaptureLead: content.shouldCaptureLead,
+            source: source,
+          };
+          setMessages(prev => [...prev, botMessage]);
+          setDynamicContent(content);
+        } catch (error) {
+          console.error("Failed to get initial response:", error);
+          const errorMessage: Message = {
+            id: genId(),
+            sender: 'bot',
+            text: 'Spiacenti, ho riscontrato un errore. Riprova.',
+            source: 'voiceflow',
+          };
+          setMessages(prev => [...prev, errorMessage]);
+        } finally {
+          setIsBotTyping(false);
         }
+      } else if (isChatOpen && initialMessage) {
+        // Handle cases where chat is opened with a specific context message
+        handleSendMessage(initialMessage, true);
+        setInitialMessage(null); // Clear initial message after sending
+      }
     };
     startConversation();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isChatOpen, initialMessage, messages.length]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isChatOpen, initialMessage]); // The dependency array is key to prevent re-runs.
 
 
   const handleSolutionClick = (solutionTitle: string) => {
