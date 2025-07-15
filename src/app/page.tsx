@@ -140,12 +140,23 @@ export default function Home() {
 
   useEffect(() => {
     const startConversation = async () => {
-      // This effect should only run once when the chat opens, if there's no initial message and no existing messages.
-      if (isChatOpen && !initialMessage && messages.length === 0) {
+      // This effect runs only when the chat is opened.
+      // If there are no existing messages, it sends an initial message.
+      if (isChatOpen && messages.length === 0) {
+        const messageToSend = initialMessage || 'start_conversation';
+        const isHidden = !!initialMessage; // Hide the initial message if it's context-based
+        
+        // Force agent mode to false for the very first welcome message for consistency.
+        const isAgent = false; 
+
+        if (isHidden) {
+            const userMessage: Message = { id: genId(), sender: 'user', text: messageToSend, isHidden: true };
+            setMessages(prev => [...prev, userMessage]);
+        }
+        
         setIsBotTyping(true);
         try {
-          // Force agent mode to false for the very first welcome message.
-          const { content, botResponseText, buttons, source } = await getResponse(sessionId, 'start_conversation', false);
+          const { content, botResponseText, buttons, source } = await getResponse(sessionId, messageToSend, isAgent);
           const botMessage: Message = {
             id: genId(),
             sender: 'bot',
@@ -167,16 +178,16 @@ export default function Home() {
           setMessages(prev => [...prev, errorMessage]);
         } finally {
           setIsBotTyping(false);
+          // Clear initial message after it has been processed
+          if (initialMessage) {
+            setInitialMessage(null);
+          }
         }
-      } else if (isChatOpen && initialMessage) {
-        // Handle cases where chat is opened with a specific context message
-        handleSendMessage(initialMessage, true);
-        setInitialMessage(null); // Clear initial message after sending
       }
     };
     startConversation();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isChatOpen, initialMessage]); // The dependency array is key to prevent re-runs.
+  }, [isChatOpen]);
 
 
   const handleSolutionClick = (solutionTitle: string) => {
