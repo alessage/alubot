@@ -1,4 +1,5 @@
 'use client';
+import 'regenerator-runtime/runtime';
 
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
@@ -18,15 +19,13 @@ interface ChatPanelProps {
 
 export function ChatPanel({ messages, onSendMessage, isBotTyping, initialInput }: ChatPanelProps) {
   const [input, setInput] = useState(initialInput || '');
-  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const messagesContainerRef = useRef<HTMLDivElement>(null);
   
-  const scrollToBottom = useCallback(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, []);
-
   useEffect(() => {
-    scrollToBottom();
-  }, [messages, isBotTyping, scrollToBottom]);
+    if (messagesContainerRef.current) {
+      messagesContainerRef.current.scrollTop = messagesContainerRef.current.scrollHeight;
+    }
+  }, [messages, isBotTyping]);
 
   const {
     transcript,
@@ -42,8 +41,11 @@ export function ChatPanel({ messages, onSendMessage, isBotTyping, initialInput }
   }, [initialInput]);
 
   useEffect(() => {
-    setInput(transcript);
-  }, [transcript]);
+    // Only update input if listening, to avoid overwriting user's typing
+    if (listening) {
+      setInput(transcript);
+    }
+  }, [transcript, listening]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -74,14 +76,11 @@ export function ChatPanel({ messages, onSendMessage, isBotTyping, initialInput }
         <h2 className="text-lg font-headline font-semibold text-right text-muted-foreground">Assistente</h2>
       </header>
       
-      <div className="flex-1 min-h-0 overflow-y-auto">
-        <div className="p-4 space-y-6">
+      <div ref={messagesContainerRef} className="flex-1 min-h-0 overflow-y-auto p-4 space-y-6">
           {messages.map((msg) => (
               !msg.isHidden && <ChatMessage key={msg.id} message={msg} onButtonClick={handleButtonClick} isBotTyping={isBotTyping} />
           ))}
           {isBotTyping && <ChatMessage message={{ id: 'typing', sender: 'bot', isLoading: true }} onButtonClick={() => {}} isBotTyping={isBotTyping} />}
-          <div ref={messagesEndRef} />
-        </div>
       </div>
 
       <div className="p-4 border-t border-border bg-card flex-shrink-0">
