@@ -1,6 +1,7 @@
 import type {Metadata} from 'next';
 import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
+import 'regenerator-runtime/runtime';
 
 export const metadata: Metadata = {
   title: 'Configuratore Conversazionale Alumotion',
