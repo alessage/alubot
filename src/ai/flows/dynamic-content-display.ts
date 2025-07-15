@@ -42,7 +42,13 @@ export async function displayContent(input: DisplayContentInput): Promise<Displa
 // The prompt is updated to handle "Agent Mode" capabilities.
 const displayContentPrompt = ai.definePrompt({
   name: 'displayContentPrompt',
-  input: {schema: DisplayContentInputSchema},
+  input: {schema: z.object({
+      userInput: z.string(),
+      voiceflowText: z.string(),
+      displayInstruction: z.string(), // The prompt expects a JSON string
+      shouldCaptureLead: z.boolean().optional(),
+    })
+  },
   output: {schema: DisplayContentOutputSchema},
   prompt: `You are an AI assistant for Alumotion, an industrial automation company.
 Your ONLY task is to act as a creative layer on top of a primary chatbot (Voiceflow). You will receive raw data and instructions from Voiceflow and must format it into a polished, user-friendly experience.
@@ -68,7 +74,7 @@ Your ONLY task is to act as a creative layer on top of a primary chatbot (Voicef
 {
   "userInput": "Confronta la smerigliatura e la saldatura",
   "voiceflowText": "Ecco un confronto tra le due soluzioni.",
-  "displayInstruction": { "type": "text" },
+  "displayInstruction": "{\\"type\\": \\"text\\"}",
   "shouldCaptureLead": false
 }
 
@@ -99,10 +105,12 @@ const displayContentFlow = ai.defineFlow(
   },
   async (input) => {
     // Helper to safely stringify the instruction for the prompt
-    const displayInstructionString = JSON.stringify(input.displayInstruction || {}, null, 2);
+    const displayInstructionString = JSON.stringify(input.displayInstruction || {});
 
     const { output } = await displayContentPrompt({
-      ...input,
+      userInput: input.userInput,
+      voiceflowText: input.voiceflowText,
+      shouldCaptureLead: input.shouldCaptureLead,
       displayInstruction: displayInstructionString,
     });
     
