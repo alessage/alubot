@@ -4,7 +4,6 @@ import 'regenerator-runtime/runtime';
 import { useState, useRef, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { ScrollArea } from '@/components/ui/scroll-area';
 import { SendHorizonal, Mic, MicOff } from 'lucide-react';
 import type { Message } from '@/lib/types';
 import { ChatMessage } from './chat-message';
@@ -20,7 +19,7 @@ interface ChatPanelProps {
 
 export function ChatPanel({ messages, onSendMessage, isBotTyping, initialInput }: ChatPanelProps) {
   const [input, setInput] = useState('');
-  const scrollViewportRef = useRef<HTMLDivElement>(null);
+  const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const {
     transcript,
@@ -29,23 +28,24 @@ export function ChatPanel({ messages, onSendMessage, isBotTyping, initialInput }
     browserSupportsSpeechRecognition
   } = useSpeechRecognition();
 
+  const scrollToBottom = () => {
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  };
+
   useEffect(() => {
     if (initialInput) {
       setInput(initialInput);
     }
   }, [initialInput]);
-
+  
   useEffect(() => {
     setInput(transcript);
   }, [transcript]);
 
   useEffect(() => {
-    setTimeout(() => {
-        if (scrollViewportRef.current) {
-            scrollViewportRef.current.scrollTo({ top: scrollViewportRef.current.scrollHeight, behavior: 'smooth' });
-        }
-    }, 100);
+    scrollToBottom();
   }, [messages, isBotTyping]);
+
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -75,16 +75,17 @@ export function ChatPanel({ messages, onSendMessage, isBotTyping, initialInput }
         <AlumotionLogo className="h-8 w-auto"/>
         <h2 className="text-lg font-headline font-semibold text-right text-muted-foreground">Assistente</h2>
       </header>
-      <div className="flex-1 min-h-0">
-        <ScrollArea className="h-full" viewportRef={scrollViewportRef}>
-            <div className="p-4 space-y-6">
-            {messages.map((msg) => (
-                !msg.isHidden && <ChatMessage key={msg.id} message={msg} onButtonClick={handleButtonClick} isBotTyping={isBotTyping} />
-            ))}
-            {isBotTyping && <ChatMessage message={{ id: 'typing', sender: 'bot', isLoading: true }} onButtonClick={() => {}} isBotTyping={isBotTyping} />}
-            </div>
-        </ScrollArea>
+      
+      <div className="flex-1 min-h-0 overflow-y-auto">
+        <div className="p-4 space-y-6">
+          {messages.map((msg) => (
+              !msg.isHidden && <ChatMessage key={msg.id} message={msg} onButtonClick={handleButtonClick} isBotTyping={isBotTyping} />
+          ))}
+          {isBotTyping && <ChatMessage message={{ id: 'typing', sender: 'bot', isLoading: true }} onButtonClick={() => {}} isBotTyping={isBotTyping} />}
+          <div ref={messagesEndRef} />
+        </div>
       </div>
+
       <div className="p-4 border-t border-border bg-card flex-shrink-0">
         <form onSubmit={handleSubmit} className="flex gap-2">
           <Input

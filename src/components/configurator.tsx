@@ -37,11 +37,11 @@ export function Configurator({ initialMessage }: ConfiguratorProps) {
     setSessionId(newSessionId);
 
     if (initialMessage) {
-        setIsBotTyping(false);
         setInitialInput(initialMessage);
+        setIsBotTyping(false);
         return;
     }
-
+    
     try {
       const { content, botResponseText, buttons } = await getResponse(newSessionId, 'start_conversation');
       
