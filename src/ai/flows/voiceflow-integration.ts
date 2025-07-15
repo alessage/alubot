@@ -45,7 +45,7 @@ const voiceflowIntegrationFlow = ai.defineFlow(
     const apiKey = process.env.VOICEFLOW_API_KEY;
     const projectId = process.env.VOICEFLOW_PROJECT_ID;
 
-    if (!apiKey || !projectId) {
+    if (!apiKey || !projectId || apiKey === 'INSERISCI_LA_TUA_CHIAVE_API_QUI' || projectId === 'INSERISCI_IL_TUO_PROJECT_ID_QUI') {
       throw new Error('Voiceflow API key or Project ID are not set in environment variables.');
     }
 
