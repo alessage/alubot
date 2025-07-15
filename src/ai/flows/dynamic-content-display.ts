@@ -13,7 +13,7 @@
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
-// The input now takes explicit instructions from Voiceflow
+// The input for the FLOW can accept complex types.
 const DisplayContentInputSchema = z.object({
   userInput: z.string().describe('The original user input.'),
   voiceflowText: z.string().describe("The raw text response from Voiceflow."),
@@ -23,7 +23,6 @@ const DisplayContentInputSchema = z.object({
 });
 export type DisplayContentInput = z.infer<typeof DisplayContentInputSchema>;
 
-// The output schema is updated to include content for the main page.
 const DisplayContentOutputSchema = z.object({
   contentType: z.enum(['text', 'image', 'video', 'slide', 'html']).describe('The type of content to display in the chat panel.'),
   contentUrl: z.string().optional().describe('The URL of the image or video content for the chat panel.'),
@@ -39,7 +38,7 @@ export async function displayContent(input: DisplayContentInput): Promise<Displa
   return displayContentFlow(input);
 }
 
-// The prompt is updated to handle "Agent Mode" capabilities.
+// The prompt itself only accepts simple types that can be rendered in a string template.
 const displayContentPrompt = ai.definePrompt({
   name: 'displayContentPrompt',
   input: {schema: z.object({
