@@ -20,6 +20,7 @@ interface ChatClientProps {
 export function ChatClient({ messages, onSendMessage, isBotTyping, initialInput }: ChatClientProps) {
   const [input, setInput] = useState(initialInput || '');
   const scrollViewportRef = useRef<HTMLDivElement>(null);
+  //dddd
 
   const {
     transcript,
