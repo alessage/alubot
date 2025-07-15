@@ -53,7 +53,7 @@ export default function Home() {
   }
   
   const handleConfiguratorClick = () => {
-    setInitialMessage('Vorrei configurare una soluzione personalizzata');
+    setInitialMessage(''); // Imposta un messaggio vuoto per avviare la conversazione con il benvenuto del bot
     setIsChatOpen(true);
   }
 
