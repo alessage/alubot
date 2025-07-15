@@ -81,7 +81,7 @@ Your ONLY task is to act as a creative layer on top of a primary chatbot (Voicef
 {
   "contentType": "text",
   "chatResponse": "Certamente! Ho preparato un confronto tra le soluzioni di smerigliatura e saldatura direttamente sulla pagina per una migliore visualizzazione.",
-  "mainPageContent": "<div class='grid md:grid-cols-2 gap-8 p-4'><div class='border rounded-lg p-4 bg-card'><h3 class='text-xl font-bold mb-4 text-card-foreground'>Smerigliatura Robotizzata</h3><p class='text-muted-foreground'>La nostra soluzione garantisce una finitura perfetta e costante su ogni pezzo, aumentando la qualità e riducendo i tempi di lavorazione.</p><img src='https://marcog340.sg-host.com/wp-content/uploads/2025/06/soluzioni-smerigliatura.jpg' alt='Smerigliatura Robotizzata' class='w-full h-auto rounded-lg mt-4 shadow-md' /></div><div class='border rounded-lg p-4 bg-card'><h3 class='text-xl font-bold mb-4 text-card-foreground'>Saldatura Robotizzata</h3><p class='text-muted-foreground'>Aumenta la produttività e la sicurezza con i nostri sistemi di saldatura robotizzata, ideali per applicazioni precise e ripetitive.</p><img src='https://marcog340.sg-host.com/wp-content/uploads/2025/06/soluzioni-saldatura.jpg' alt='Saldatura Robotizzata' class='w-full h-auto rounded-lg mt-4 shadow-md' /></div></div>",
+  "mainPageContent": "<div class='grid md:grid-cols-2 gap-8 p-4'><div class='border rounded-lg p-4 bg-card'><h3 class='text-xl font-bold mb-4 text-card-foreground'>Smerigliatura Robotizzata</h3><p class='text-muted-foreground'>La nostra soluzione garantisce una finitura perfetta e costante su ogni pezzo, aumentando la qualità e riducendo i tempi di lavorazione.</p><img src='https://marcog340.sg-host.com/wp-content/uploads/2024/06/soluzioni-smerigliatura.jpg' alt='Smerigliatura Robotizzata' class='w-full h-auto rounded-lg mt-4 shadow-md' /></div><div class='border rounded-lg p-4 bg-card'><h3 class='text-xl font-bold mb-4 text-card-foreground'>Saldatura Robotizzata</h3><p class='text-muted-foreground'>Aumenta la produttività e la sicurezza con i nostri sistemi di saldatura robotizzata, ideali per applicazioni precise e ripetitive.</p><img src='https://marcog340.sg-host.com/wp-content/uploads/2024/06/soluzioni-saldatura.jpg' alt='Saldatura Robotizzata' class='w-full h-auto rounded-lg mt-4 shadow-md' /></div></div>",
   "shouldCaptureLead": false
 }
 ---
@@ -106,19 +106,33 @@ const displayContentFlow = ai.defineFlow(
     // Helper to safely stringify the instruction for the prompt
     const displayInstructionString = JSON.stringify(input.displayInstruction || {});
 
-    const { output } = await displayContentPrompt({
+    const { output: rawOutput } = await displayContentPrompt({
       userInput: input.userInput,
       voiceflowText: input.voiceflowText,
       shouldCaptureLead: input.shouldCaptureLead,
       displayInstruction: displayInstructionString,
     });
     
-    // Ensure the output is not null before returning.
-    if (!output) {
-      throw new Error("Genkit flow failed to generate an output.");
+    // This is the new, robust fallback mechanism.
+    // If Genkit fails, we construct a valid output using Voiceflow's data
+    // instead of crashing the entire application.
+    if (!rawOutput) {
+      console.warn("Genkit flow failed to generate an output. Using fallback.");
+      const instruction = input.displayInstruction || {};
+      return {
+        contentType: instruction.type || 'text',
+        contentUrl: instruction.url,
+        contentText: instruction.html || instruction.text,
+        slideNumber: typeof instruction.slideNumber === 'number' ? instruction.slideNumber : undefined,
+        shouldCaptureLead: input.shouldCaptureLead || false,
+        chatResponse: input.voiceflowText, // Use raw text from Voiceflow
+        mainPageContent: undefined, // No main page content in fallback
+      };
     }
 
-    // This is a robust fallback. If the LLM fails to correctly populate the fields
+    let output = rawOutput;
+
+    // This is a robust secondary fallback. If the LLM fails to correctly populate the fields
     // based on the instruction, we do it manually to ensure Voiceflow's command is respected.
     const instruction = input.displayInstruction || {};
     output.contentType = instruction.type || output.contentType || 'text';
