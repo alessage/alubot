@@ -120,14 +120,38 @@ export default function Home() {
 
 
   useEffect(() => {
-    const startConversation = () => {
+    const startConversation = async () => {
         if (isChatOpen) {
           if (initialMessage) {
               handleSendMessage(initialMessage, true);
               setInitialMessage(null); 
           } 
           else if (messages.length === 0) {
-              handleSendMessage('start_conversation', true);
+              // This is the initial "welcome" message. It should bypass Genkit.
+              setIsBotTyping(true);
+              try {
+                // We force agent mode to false for the very first message.
+                const { content, botResponseText, buttons } = await getResponse(sessionId, 'start_conversation', false);
+                const botMessage: Message = {
+                    id: genId(),
+                    sender: 'bot',
+                    text: botResponseText,
+                    buttons: buttons,
+                    shouldCaptureLead: content.shouldCaptureLead,
+                };
+                setMessages(prev => [...prev, botMessage]);
+                setDynamicContent(content);
+              } catch (error) {
+                  console.error("Impossibile ottenere una risposta:", error);
+                  const errorMessage: Message = {
+                    id: genId(),
+                    sender: 'bot',
+                    text: 'Spiacenti, ho riscontrato un errore. Riprova.',
+                  };
+                  setMessages(prev => [...prev, errorMessage]);
+              } finally {
+                  setIsBotTyping(false);
+              }
           }
         }
     };
