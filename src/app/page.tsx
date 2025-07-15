@@ -140,11 +140,9 @@ export default function Home() {
 
   useEffect(() => {
     const startConversation = async () => {
-      // This effect runs only when the chat is opened.
-      // If there are no existing messages, it sends an initial message.
       if (isChatOpen && messages.length === 0) {
         const messageToSend = initialMessage || 'start_conversation';
-        const isHidden = !!initialMessage; // Hide the initial message if it's context-based
+        const isHidden = !!initialMessage;
         
         // Force agent mode to false for the very first welcome message for consistency.
         const isAgent = false; 
@@ -187,7 +185,7 @@ export default function Home() {
     };
     startConversation();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isChatOpen]);
+  }, [isChatOpen, initialMessage]);
 
 
   const handleSolutionClick = (solutionTitle: string) => {
