@@ -31,4 +31,5 @@ export type DisplayContentOutput = {
   shouldCaptureLead?: boolean;
   chatResponse: string; // La risposta testuale da mostrare nella chat
   mainPageContent?: string; // Contenuto opzionale per la pagina principale (Agent Mode)
+  contextualContent?: string; // Nuovo: Contenuto HTML per il pannello contestuale inferiore
 };

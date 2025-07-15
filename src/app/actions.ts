@@ -78,6 +78,9 @@ export async function getResponse(
       }
     }
 
+    // The source of the chat text is ALWAYS Voiceflow.
+    const source: Message['source'] = 'voiceflow';
+
     const finalContent: DisplayContentOutput = {
       contentType: displayInstruction.type || 'text',
       contentUrl: displayInstruction.url,
@@ -86,9 +89,6 @@ export async function getResponse(
       shouldCaptureLead: shouldCaptureLead,
       chatResponse: textResponse,
     };
-    
-    // The source of the chat text is ALWAYS Voiceflow.
-    const source: Message['source'] = 'voiceflow';
 
     if (isAgentMode) {
         const genkitResult = await displayContent({
@@ -97,10 +97,13 @@ export async function getResponse(
             displayInstruction: displayInstruction,
         });
         
-        console.log('--- Contenuto da Genkit (solo per mainPage) ---', genkitResult);
+        console.log('--- Contenuto da Genkit ---', genkitResult);
         
         if (genkitResult.mainPageContent) {
             finalContent.mainPageContent = genkitResult.mainPageContent;
+        }
+        if (genkitResult.contextualContent) {
+            finalContent.contextualContent = genkitResult.contextualContent;
         }
     }
     
