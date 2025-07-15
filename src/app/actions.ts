@@ -1,7 +1,7 @@
 'use server';
 
 import { voiceflowIntegration } from '@/ai/flows/voiceflow-integration';
-import { displayContent, type DisplayContentOutput } from '@/ai/flows/dynamic-content-display';
+import { type DisplayContentOutput } from "@/ai/flows/dynamic-content-display";
 import { z } from 'zod';
 
 const voiceflowApiKey = process.env.VOICEFLOW_API_KEY;
@@ -20,7 +20,6 @@ export async function getResponse(
   
   if (!voiceflowApiKey || !voiceflowProjectId) {
     console.error('Voiceflow API key or Project ID is not set in environment variables.');
-    // Return a mock response or error state
     return {
       sessionId,
       botResponseText: 'The chatbot is not configured. Please contact support.',
@@ -45,9 +44,8 @@ export async function getResponse(
     const trace = voiceflowResult.response as any[];
     
     if (Array.isArray(trace) && trace.length > 0) {
-      // Find the last text or speak trace
       const reversedTrace = [...trace].reverse();
-      const textTrace = reversedTrace.find(t => t.type === 'text' || t.type === 'speak');
+      const textTrace = reversedTrace.find(t => (t.type === 'text' || t.type === 'speak') && t.payload.message);
       if (textTrace) {
           botResponseText = textTrace.payload.message;
       } else if (trace.some(t => t.type === 'end')) {
@@ -58,11 +56,11 @@ export async function getResponse(
         botResponseText = "I received an unexpected response. Could you please try again?";
     }
 
-    const contentResult = await displayContent({
-      userInput: message,
-      currentSolution,
-      context: { ...context, voiceflowTrace: voiceflowResult.response },
-    });
+    // Since Voiceflow is the source of truth, we can create a simple content object.
+    const contentResult: DisplayContentOutput = {
+      contentType: 'text',
+      contentText: botResponseText,
+    };
 
     return {
       sessionId: voiceflowResult.session_id,
