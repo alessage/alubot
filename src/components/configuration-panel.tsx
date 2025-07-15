@@ -82,7 +82,7 @@ export function ConfigurationPanel({ content, slides }: ConfigurationPanelProps)
       default:
         // Default content with text and video below
         return (
-           <Card className="h-full w-full overflow-y-auto shadow-2xl rounded-2xl border-2 border-primary/10">
+           <Card className="h-full w-full overflow-y-auto shadow-xl rounded-2xl border-border/50">
                 <CardContent className="p-8">
                     <AlumotionLogo className="h-12 w-auto mb-6" />
                     <CardTitle className="font-headline text-2xl mb-2">Configuratore Conversazionale</CardTitle>

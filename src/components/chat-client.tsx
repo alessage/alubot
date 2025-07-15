@@ -62,7 +62,7 @@ export function ChatClient({ messages, onSendMessage, isBotTyping }: ChatPanelPr
 
   return (
     <div className="flex flex-col h-full bg-secondary/30">
-      <header className="p-4 border-b border-border bg-card flex items-center justify-between shadow-sm">
+      <header className="p-4 border-b border-border bg-card flex items-center justify-between shadow-sm flex-shrink-0">
         <AlumotionLogo className="h-8 w-auto"/>
         <h2 className="text-lg font-headline font-semibold text-right text-muted-foreground">Assistente</h2>
       </header>
@@ -76,7 +76,7 @@ export function ChatClient({ messages, onSendMessage, isBotTyping }: ChatPanelPr
             </div>
         </ScrollArea>
       </div>
-      <div className="p-4 border-t border-border bg-card">
+      <div className="p-4 border-t border-border bg-card flex-shrink-0">
         <form onSubmit={handleSubmit} className="flex gap-2">
           <Input
             value={input}
