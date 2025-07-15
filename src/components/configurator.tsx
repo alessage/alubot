@@ -36,14 +36,12 @@ export function Configurator({ initialMessage }: ConfiguratorProps) {
     const newSessionId = genId();
     setSessionId(newSessionId);
 
-    // Se c'è un messaggio iniziale, non mostrare il benvenuto, ma prepara l'input
     if (initialMessage) {
         setInitialInput(initialMessage);
         setIsBotTyping(false);
         return;
     }
     
-    // Altrimenti, recupera il messaggio di benvenuto da Voiceflow
     try {
       const { content, botResponseText, buttons } = await getResponse(newSessionId, 'start_conversation');
       
@@ -76,7 +74,6 @@ export function Configurator({ initialMessage }: ConfiguratorProps) {
   const handleSendMessage = async (text: string, isHidden: boolean = false) => {
     if (!text.trim() || isBotTyping) return;
 
-    // Se l'utente invia il messaggio iniziale, resetta l'input
     if (initialInput && text === initialInput) {
       setInitialInput(undefined);
     }
@@ -116,11 +113,11 @@ export function Configurator({ initialMessage }: ConfiguratorProps) {
   };
 
   return (
-      <div className="h-full w-full grid md:grid-cols-2">
-        <div className="h-full md:col-span-1 bg-background">
+      <div className="h-full w-full flex flex-col md:flex-row">
+        <div className="h-full w-full md:w-1/2 bg-background">
           <ConfigurationPanel content={dynamicContent} slides={ALL_SOLUTIONS} />
         </div>
-        <div className="h-full md:col-span-1 bg-secondary/30 md:border-l border-border">
+        <div className="h-full w-full md:w-1/2 bg-secondary/30 md:border-l border-border">
           <ChatPanel
             messages={messages}
             onSendMessage={handleSendMessage}

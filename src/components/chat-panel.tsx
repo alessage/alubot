@@ -20,6 +20,7 @@ interface ChatPanelProps {
 export function ChatPanel({ messages, onSendMessage, isBotTyping, initialInput }: ChatPanelProps) {
   const [input, setInput] = useState(initialInput || '');
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
 
   const {
     transcript,
@@ -29,7 +30,9 @@ export function ChatPanel({ messages, onSendMessage, isBotTyping, initialInput }
   } = useSpeechRecognition();
 
   const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    if (scrollContainerRef.current) {
+        scrollContainerRef.current.scrollTop = scrollContainerRef.current.scrollHeight;
+    }
   };
   
   useEffect(() => {
@@ -70,7 +73,7 @@ export function ChatPanel({ messages, onSendMessage, isBotTyping, initialInput }
         <h2 className="text-lg font-headline font-semibold text-right text-muted-foreground">Assistente</h2>
       </header>
       
-      <div className="flex-1 min-h-0 overflow-y-auto">
+      <div ref={scrollContainerRef} className="flex-grow min-h-0 overflow-y-auto">
         <div className="p-4 space-y-6">
           {messages.map((msg) => (
               !msg.isHidden && <ChatMessage key={msg.id} message={msg} onButtonClick={handleButtonClick} isBotTyping={isBotTyping} />
