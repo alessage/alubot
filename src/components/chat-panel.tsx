@@ -41,7 +41,7 @@ export function ChatPanel({ messages, onSendMessage, isBotTyping }: ChatPanelPro
     <div className="flex flex-col h-full bg-secondary/30">
       <header className="p-4 border-b border-border bg-card flex items-center justify-between shadow-sm">
         <AlumotionLogo className="h-8 w-auto"/>
-        <h2 className="text-lg font-headline font-semibold text-right text-muted-foreground">Assistant</h2>
+        <h2 className="text-lg font-headline font-semibold text-right text-muted-foreground">Assistente</h2>
       </header>
       <ScrollArea className="flex-1">
         <div className="p-4 space-y-6" ref={scrollViewportRef}>
@@ -56,12 +56,12 @@ export function ChatPanel({ messages, onSendMessage, isBotTyping }: ChatPanelPro
           <Input
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder="Ask about our solutions..."
+            placeholder="Chiedi sulle nostre soluzioni..."
             className="flex-1 text-base"
             disabled={isBotTyping}
             aria-label="Chat input"
           />
-          <Button type="submit" size="icon" aria-label="Send message" disabled={isBotTyping || !input.trim()}>
+          <Button type="submit" size="icon" aria-label="Invia messaggio" disabled={isBotTyping || !input.trim()}>
             <SendHorizonal />
           </Button>
         </form>

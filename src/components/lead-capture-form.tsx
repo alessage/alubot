@@ -12,8 +12,8 @@ import { useState } from "react";
 import { Loader2 } from "lucide-react";
 
 const formSchema = z.object({
-  name: z.string().min(2, { message: "Name must be at least 2 characters." }),
-  email: z.string().email({ message: "Please enter a valid email." }),
+  name: z.string().min(2, { message: "Il nome deve contenere almeno 2 caratteri." }),
+  email: z.string().email({ message: "Inserisci un'email valida." }),
   company: z.string().optional(),
   message: z.string().optional(),
 });
@@ -35,15 +35,15 @@ export function LeadCaptureForm() {
 
     if (result.success) {
       toast({
-        title: "Information Sent!",
-        description: "Thank you! Our team will get back to you shortly.",
+        title: "Informazioni Inviate!",
+        description: "Grazie! Il nostro team ti risponderà al più presto.",
       });
       setIsSubmitted(true);
     } else {
       toast({
         variant: "destructive",
-        title: "Submission Failed",
-        description: "There was an error. Please check your details and try again.",
+        title: "Invio Fallito",
+        description: "C'è stato un errore. Controlla i tuoi dati e riprova.",
       });
     }
   }
@@ -51,8 +51,8 @@ export function LeadCaptureForm() {
   if (isSubmitted) {
     return (
       <div className="text-center p-4 rounded-md bg-green-50 text-green-700 border border-green-200">
-        <h3 className="font-semibold text-sm">Thank you!</h3>
-        <p className="text-xs">We've received your info and will be in touch.</p>
+        <h3 className="font-semibold text-sm">Grazie!</h3>
+        <p className="text-xs">Abbiamo ricevuto le tue informazioni e ti contatteremo presto.</p>
       </div>
     );
   }
@@ -65,8 +65,8 @@ export function LeadCaptureForm() {
           name="name"
           render={({ field }) => (
             <FormItem>
-              <FormLabel className="text-xs">Name</FormLabel>
-              <FormControl><Input placeholder="John Doe" {...field} /></FormControl>
+              <FormLabel className="text-xs">Nome</FormLabel>
+              <FormControl><Input placeholder="Mario Rossi" {...field} /></FormControl>
               <FormMessage />
             </FormItem>
           )}
@@ -77,7 +77,7 @@ export function LeadCaptureForm() {
           render={({ field }) => (
             <FormItem>
               <FormLabel className="text-xs">Email</FormLabel>
-              <FormControl><Input placeholder="john.doe@example.com" {...field} /></FormControl>
+              <FormControl><Input placeholder="mario.rossi@example.com" {...field} /></FormControl>
               <FormMessage />
             </FormItem>
           )}
@@ -87,15 +87,15 @@ export function LeadCaptureForm() {
           name="company"
           render={({ field }) => (
             <FormItem>
-              <FormLabel className="text-xs">Company (Optional)</FormLabel>
-              <FormControl><Input placeholder="Acme Inc." {...field} /></FormControl>
+              <FormLabel className="text-xs">Azienda (Opzionale)</FormLabel>
+              <FormControl><Input placeholder="Acme S.p.A." {...field} /></FormControl>
               <FormMessage />
             </FormItem>
           )}
         />
         <Button type="submit" className="w-full" disabled={isSubmitting}>
           {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-          Submit Info
+          Invia Informazioni
         </Button>
       </form>
     </Form>

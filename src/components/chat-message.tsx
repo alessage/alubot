@@ -54,6 +54,7 @@ export function ChatMessage({ message, onButtonClick, isBotTyping }: ChatMessage
                 size="sm"
                 onClick={() => onButtonClick(button.payload)}
                 disabled={isBotTyping}
+                className="bg-primary text-primary-foreground hover:bg-primary/90"
               >
                 {button.text}
               </Button>
@@ -64,7 +65,7 @@ export function ChatMessage({ message, onButtonClick, isBotTyping }: ChatMessage
         {isBot && message.content?.shouldCaptureLead && (
           <Card className="mt-4 bg-background">
             <CardHeader className="p-4">
-              <CardTitle className="font-headline text-base">Let's get in touch</CardTitle>
+              <CardTitle className="font-headline text-base">Contattaci</CardTitle>
             </CardHeader>
             <CardContent className="p-4 pt-0">
               <LeadCaptureForm />

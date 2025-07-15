@@ -12,7 +12,7 @@ type VoiceflowResponse = {
   sessionId: string;
   botResponseText: string;
   buttons: ChoiceButton[];
-  content: DisplayContentOutput; // Kept for type consistency, but may not be used directly
+  content: DisplayContentOutput;
 };
 
 export async function getResponse(
@@ -20,19 +20,19 @@ export async function getResponse(
   message: string
 ): Promise<VoiceflowResponse> {
 
-  console.log("Attempting to connect to Voiceflow...");
+  console.log("Tentativo di connessione a Voiceflow...");
   console.log("Session ID:", sessionId);
-  console.log("Using Project ID:", voiceflowProjectId ? 'Yes' : 'No');
+  console.log("Project ID in uso:", voiceflowProjectId ? 'Sì' : 'No');
   
   if (!voiceflowApiKey || !voiceflowProjectId) {
-    console.error('Voiceflow API key or Project ID is not set in environment variables.');
+    console.error('La chiave API o l\'ID Progetto di Voiceflow non sono impostati nelle variabili d\'ambiente.');
     return {
       sessionId,
-      botResponseText: 'The chatbot is not configured. Please contact support.',
+      botResponseText: 'Il chatbot non è configurato. Si prega di contattare il supporto.',
       buttons: [],
       content: {
         contentType: 'text',
-        contentText: 'The chatbot is not configured. Please contact support.',
+        contentText: 'Il chatbot non è configurato. Si prega di contattare il supporto.',
       },
     };
   }
@@ -45,14 +45,13 @@ export async function getResponse(
       session_id: sessionId,
     });
 
-    console.log("Voiceflow API Response:", JSON.stringify(voiceflowResult.response, null, 2));
+    console.log("Risposta API Voiceflow:", JSON.stringify(voiceflowResult.response, null, 2));
 
     let botResponseText = '';
     let buttons: ChoiceButton[] = [];
     const trace = (voiceflowResult.response as any);
     
     if (Array.isArray(trace)) {
-      // Filter out all speak and text traces and join their messages.
       const textMessages = trace
         .filter(t => (t.type === 'speak' || t.type === 'text') && t.payload?.message)
         .map(t => t.payload.message);
@@ -61,7 +60,6 @@ export async function getResponse(
         botResponseText = textMessages.join(' ');
       }
       
-      // Find choice buttons
       const choiceTrace = trace.find(t => t.type === 'choice' && t.payload?.buttons);
       if (choiceTrace) {
         buttons = choiceTrace.payload.buttons.map((btn: any) => ({
@@ -71,14 +69,13 @@ export async function getResponse(
       }
     }
     
-    // Fallback logic if no text response is found
     if (!botResponseText && buttons.length === 0) {
       const isEnding = Array.isArray(trace) && trace.some(t => t.type === 'end');
       if (isEnding) {
-        botResponseText = "Our conversation has ended. Feel free to start a new one!";
+        botResponseText = "La nostra conversazione è terminata. Sentiti libero di iniziarne una nuova!";
       } else {
-        console.warn("Received a trace from Voiceflow without a valid text/speak/choice event:", trace);
-        botResponseText = "I received an unexpected response. Could you please try again?";
+        console.warn("Ricevuta una traccia da Voiceflow senza un evento valido di tipo text/speak/choice:", trace);
+        botResponseText = "Ho ricevuto una risposta inaspettata. Potresti riprovare?";
       }
     }
 
@@ -94,22 +91,22 @@ export async function getResponse(
       content: contentResult,
     };
   } catch (error) {
-    console.error("Error during Voiceflow API call:", error);
+    console.error("Errore durante la chiamata API a Voiceflow:", error);
     return {
       sessionId,
-      botResponseText: "I'm having trouble connecting to my services. Please try again in a moment.",
+      botResponseText: "Sto riscontrando problemi a connettermi ai miei servizi. Riprova tra qualche istante.",
       buttons: [],
       content: {
         contentType: 'text',
-        contentText: "I'm having trouble connecting to my services. Please try again in a moment.",
+        contentText: "Sto riscontrando problemi a connettermi ai miei servizi. Riprova tra qualche istante.",
       },
     };
   }
 }
 
 const leadSchema = z.object({
-  name: z.string().min(2, "Name must be at least 2 characters."),
-  email: z.string().email("Please enter a valid email."),
+  name: z.string().min(2, "Il nome deve contenere almeno 2 caratteri."),
+  email: z.string().email("Inserisci un'email valida."),
   company: z.string().optional(),
   message: z.string().optional(),
 });
@@ -120,7 +117,7 @@ export async function submitLead(data: z.infer<typeof leadSchema>) {
     return { success: false, error: parsed.error.flatten() };
   }
 
-  console.log("Lead Submitted:", parsed.data);
-  // In a real application, you would send this data to a CRM, database, or API endpoint.
+  console.log("Lead Inviato:", parsed.data);
+  // In un'applicazione reale, invieresti questi dati a un CRM, database o endpoint API.
   return { success: true };
 }

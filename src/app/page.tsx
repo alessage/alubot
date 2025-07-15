@@ -7,10 +7,10 @@ import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious
 import { useRef } from "react";
 
 const ALL_SOLUTIONS: Slide[] = [
-  { image: 'https://placehold.co/600x400.png', title: 'Robotics & Handling', description: 'Advanced solutions for material handling and assembly.', hint: 'robotics handling' },
-  { image: 'https://placehold.co/600x400.png', title: 'Linear Motion Systems', description: 'Precision and speed with our linear actuators and guides.', hint: 'linear motion' },
-  { image: 'https://placehold.co/600x400.png', title: 'Conveyor Systems', description: 'Flexible and efficient transport for any production line.', hint: 'conveyor systems' },
-  { image: 'https://placehold.co/600x400.png', title: 'Machine Guarding', description: 'Safety solutions to protect your personnel and equipment.', hint: 'machine guarding' },
+  { image: 'https://placehold.co/600x400.png', title: 'Robotica e Movimentazione', description: 'Soluzioni avanzate per la movimentazione e l\'assemblaggio dei materiali.', hint: 'robotics handling' },
+  { image: 'https://placehold.co/600x400.png', title: 'Sistemi di Movimentazione Lineare', description: 'Precisione e velocità con i nostri attuatori e guide lineari.', hint: 'linear motion' },
+  { image: 'https://placehold.co/600x400.png', title: 'Sistemi di Trasporto', description: 'Trasporto flessibile ed efficiente per qualsiasi linea di produzione.', hint: 'conveyor systems' },
+  { image: 'https://placehold.co/600x400.png', title: 'Protezioni per Macchinari', description: 'Soluzioni di sicurezza per proteggere il personale e le attrezzature.', hint: 'machine guarding' },
 ];
 
 export default function Home() {
@@ -18,14 +18,14 @@ export default function Home() {
 
   const handleSolutionClick = (solutionTitle: string) => {
     if (configuratorRef.current) {
-      configuratorRef.current.handleSendMessage(`Tell me more about ${solutionTitle}`);
+      configuratorRef.current.handleSendMessage(`Vorrei saperne di più su ${solutionTitle}`);
     }
   };
 
   return (
     <main className="container mx-auto p-4 md:p-8">
       <section className="mb-12">
-        <h2 className="text-3xl font-bold text-center mb-8 font-headline">Our Solutions</h2>
+        <h2 className="text-3xl font-bold text-center mb-8 font-headline">Le Nostre Soluzioni</h2>
         <Carousel
           opts={{
             align: "start",

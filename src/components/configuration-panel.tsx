@@ -54,7 +54,7 @@ export function ConfigurationPanel({ content, slides }: ConfigurationPanelProps)
         return content.contentUrl && (
           <Card className="h-full w-full flex flex-col justify-center items-center overflow-hidden shadow-2xl rounded-2xl border-2 border-primary/10">
             <div className="relative w-full h-full">
-                <Image src={content.contentUrl} alt={content.contentText || 'Dynamic content'} fill objectFit="cover" data-ai-hint="industrial machinery"/>
+                <Image src={content.contentUrl} alt={content.contentText || 'Contenuto dinamico'} fill objectFit="cover" data-ai-hint="industrial machinery"/>
                 {content.contentText && <div className="absolute bottom-0 left-0 right-0 p-8 bg-gradient-to-t from-black/80 to-transparent"><p className="text-white text-lg font-semibold drop-shadow-md">{content.contentText}</p></div>}
             </div>
           </Card>
@@ -65,7 +65,7 @@ export function ConfigurationPanel({ content, slides }: ConfigurationPanelProps)
              <iframe
                className="w-full h-full"
                src={content.contentUrl.includes('?') ? `${content.contentUrl}&autoplay=1` : `${content.contentUrl}?autoplay=1`}
-               title={content.contentText || "YouTube video player"}
+               title={content.contentText || "Video player di YouTube"}
                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                allowFullScreen
              ></iframe>
@@ -76,11 +76,11 @@ export function ConfigurationPanel({ content, slides }: ConfigurationPanelProps)
            <Card className="h-full w-full flex flex-col justify-center items-center bg-card shadow-2xl rounded-2xl border-2 border-primary/10">
               <CardContent className="text-center p-8">
                 <AlumotionLogo className="h-16 w-auto mx-auto" />
-                <h2 className="mt-6 text-3xl font-headline font-bold text-foreground">Conversational Configurator</h2>
-                <p className="mt-2 text-muted-foreground max-w-md mx-auto">Interact with our AI assistant in the chat panel to discover and configure the perfect automation solution for your needs.</p>
+                <h2 className="mt-6 text-3xl font-headline font-bold text-foreground">Configuratore Conversazionale</h2>
+                <p className="mt-2 text-muted-foreground max-w-md mx-auto">Interagisci con il nostro assistente AI nel pannello di chat per scoprire e configurare la soluzione di automazione perfetta per le tue esigenze.</p>
                  <div className="mt-6 flex justify-center items-center gap-2 text-muted-foreground">
                     <Bot className="h-5 w-5" />
-                    <span>Our assistant is ready to help!</span>
+                    <span>Il nostro assistente è pronto ad aiutarti!</span>
                  </div>
               </CardContent>
             </Card>

@@ -29,11 +29,11 @@ export const Configurator = forwardRef((props, ref) => {
         },
       ]);
     } catch (error) {
-      console.error("Failed to start conversation:", error);
+      console.error("Impossibile avviare la conversazione:", error);
       setMessages([{
         id: genId(),
         sender: 'bot',
-        text: 'Sorry, I couldn\'t connect to the server. Please refresh the page.'
+        text: 'Spiacenti, non è stato possibile connettersi al server. Si prega di aggiornare la pagina.'
       }]);
     } finally {
       setIsBotTyping(false);
@@ -63,11 +63,11 @@ export const Configurator = forwardRef((props, ref) => {
       };
       setMessages(prev => [...prev, botMessage]);
     } catch (error) {
-      console.error("Failed to get response:", error);
+      console.error("Impossibile ottenere una risposta:", error);
       const errorMessage: Message = {
         id: genId(),
         sender: 'bot',
-        text: 'Sorry, I encountered an error. Please try again.',
+        text: 'Spiacenti, ho riscontrato un errore. Riprova.',
       };
       setMessages(prev => [...prev, errorMessage]);
     } finally {
