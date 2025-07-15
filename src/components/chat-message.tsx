@@ -50,9 +50,8 @@ export function ChatMessage({ message, onButtonClick, isBotTyping }: ChatMessage
             {message.buttons.map((button, index) => (
               <Button 
                 key={index} 
-                variant="outline"
+                variant="default"
                 size="sm"
-                className="bg-background hover:bg-secondary"
                 onClick={() => onButtonClick(button.payload)}
                 disabled={isBotTyping}
               >
