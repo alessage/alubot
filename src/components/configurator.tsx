@@ -36,12 +36,14 @@ export function Configurator({ initialMessage }: ConfiguratorProps) {
     const newSessionId = genId();
     setSessionId(newSessionId);
 
+    // Se c'è un messaggio iniziale, non mostrare il benvenuto, ma prepara l'input
     if (initialMessage) {
         setInitialInput(initialMessage);
         setIsBotTyping(false);
         return;
     }
     
+    // Altrimenti, recupera il messaggio di benvenuto da Voiceflow
     try {
       const { content, botResponseText, buttons } = await getResponse(newSessionId, 'start_conversation');
       
@@ -74,6 +76,7 @@ export function Configurator({ initialMessage }: ConfiguratorProps) {
   const handleSendMessage = async (text: string, isHidden: boolean = false) => {
     if (!text.trim() || isBotTyping) return;
 
+    // Se l'utente invia il messaggio iniziale, resetta l'input
     if (initialInput && text === initialInput) {
       setInitialInput(undefined);
     }

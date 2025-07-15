@@ -18,7 +18,7 @@ interface ChatPanelProps {
 }
 
 export function ChatPanel({ messages, onSendMessage, isBotTyping, initialInput }: ChatPanelProps) {
-  const [input, setInput] = useState('');
+  const [input, setInput] = useState(initialInput || '');
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const {
@@ -31,12 +31,6 @@ export function ChatPanel({ messages, onSendMessage, isBotTyping, initialInput }
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   };
-
-  useEffect(() => {
-    if (initialInput) {
-      setInput(initialInput);
-    }
-  }, [initialInput]);
   
   useEffect(() => {
     setInput(transcript);
@@ -92,7 +86,7 @@ export function ChatPanel({ messages, onSendMessage, isBotTyping, initialInput }
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder="Chiedi sulle nostre soluzioni..."
-            className="flex-1 text-base"
+            className="flex-1"
             disabled={isBotTyping}
             aria-label="Chat input"
           />
