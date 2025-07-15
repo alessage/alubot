@@ -1,15 +1,14 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, forwardRef, useImperativeHandle } from 'react';
 import { ChatPanel } from '@/components/chat-panel';
 import type { Message } from '@/lib/types';
-import type { DisplayContentOutput } from "@/ai/flows/dynamic-content-display";
 import { getResponse } from '@/app/actions';
 import { Card } from './ui/card';
 
 const genId = () => Date.now().toString(36) + Math.random().toString(36).substring(2);
 
-export function Configurator() {
+export const Configurator = forwardRef((props, ref) => {
   const [messages, setMessages] = useState<Message[]>([]);
   const [sessionId, setSessionId] = useState<string>('');
   const [isBotTyping, setIsBotTyping] = useState(true);
@@ -19,13 +18,14 @@ export function Configurator() {
     setSessionId(newSessionId);
     
     try {
-      const { content, botResponseText } = await getResponse(newSessionId, 'start_conversation');
+      const { content, botResponseText, buttons } = await getResponse(newSessionId, 'start_conversation');
       setMessages([
         {
           id: genId(),
           sender: 'bot',
           text: botResponseText,
           content: content,
+          buttons: buttons,
         },
       ]);
     } catch (error) {
@@ -44,21 +44,22 @@ export function Configurator() {
     startConversation();
   }, [startConversation]);
 
-  const handleSendMessage = async (text: string) => {
+  const handleSendMessage = async (text: string, isHidden: boolean = false) => {
     if (!text.trim() || isBotTyping) return;
 
-    const userMessage: Message = { id: genId(), sender: 'user', text };
+    const userMessage: Message = { id: genId(), sender: 'user', text, isHidden };
     setMessages(prev => [...prev, userMessage]);
     setIsBotTyping(true);
 
     try {
-      const { sessionId: newSessionId, content, botResponseText } = await getResponse(sessionId, text);
+      const { sessionId: newSessionId, content, botResponseText, buttons } = await getResponse(sessionId, text);
       setSessionId(newSessionId);
       const botMessage: Message = {
         id: genId(),
         sender: 'bot',
         text: botResponseText,
         content: content,
+        buttons: buttons,
       };
       setMessages(prev => [...prev, botMessage]);
     } catch (error) {
@@ -74,6 +75,10 @@ export function Configurator() {
     }
   };
 
+  useImperativeHandle(ref, () => ({
+    handleSendMessage,
+  }));
+
   return (
     <Card className="w-full max-w-4xl mx-auto shadow-2xl rounded-2xl overflow-hidden">
       <div className="h-[70vh] flex flex-col">
@@ -85,4 +90,6 @@ export function Configurator() {
       </div>
     </Card>
   );
-}
+});
+
+Configurator.displayName = "Configurator";

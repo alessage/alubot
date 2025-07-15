@@ -4,12 +4,15 @@ import { cn } from "@/lib/utils";
 import type { Message } from "@/lib/types";
 import { Bot, User } from "lucide-react";
 import { LeadCaptureForm } from "./lead-capture-form";
+import { Button } from "./ui/button";
 
 interface ChatMessageProps {
   message: Message;
+  onButtonClick: (payload: string) => void;
+  isBotTyping: boolean;
 }
 
-export function ChatMessage({ message }: ChatMessageProps) {
+export function ChatMessage({ message, onButtonClick, isBotTyping }: ChatMessageProps) {
   const isBot = message.sender === 'bot';
 
   if (message.isLoading) {
@@ -41,6 +44,24 @@ export function ChatMessage({ message }: ChatMessageProps) {
         isBot ? "bg-card text-card-foreground" : "bg-primary text-primary-foreground"
       )}>
         {message.text && <p className="text-sm leading-relaxed">{message.text}</p>}
+
+        {isBot && message.buttons && message.buttons.length > 0 && (
+          <div className="flex flex-wrap gap-2 pt-2">
+            {message.buttons.map((button, index) => (
+              <Button 
+                key={index} 
+                variant="outline"
+                size="sm"
+                className="bg-background hover:bg-secondary"
+                onClick={() => onButtonClick(button.payload)}
+                disabled={isBotTyping}
+              >
+                {button.text}
+              </Button>
+            ))}
+          </div>
+        )}
+
         {isBot && message.content?.shouldCaptureLead && (
           <Card className="mt-4 bg-background">
             <CardHeader className="p-4">

@@ -2,18 +2,23 @@
 
 import { voiceflowIntegration } from '@/ai/flows/voiceflow-integration';
 import { type DisplayContentOutput } from "@/ai/flows/dynamic-content-display";
+import type { ChoiceButton } from '@/lib/types';
 import { z } from 'zod';
 
 const voiceflowApiKey = process.env.VOICEFLOW_API_KEY;
 const voiceflowProjectId = process.env.VOICEFLOW_PROJECT_ID;
-const googleApiKey = process.env.GOOGLE_API_KEY;
+
+type VoiceflowResponse = {
+  sessionId: string;
+  botResponseText: string;
+  buttons: ChoiceButton[];
+  content: DisplayContentOutput; // Kept for type consistency, but may not be used directly
+};
 
 export async function getResponse(
   sessionId: string,
-  message: string,
-  currentSolution?: string,
-  context?: Record<string, any>
-): Promise<{ sessionId: string; content: DisplayContentOutput, botResponseText: string }> {
+  message: string
+): Promise<VoiceflowResponse> {
 
   console.log("Attempting to connect to Voiceflow...");
   console.log("Session ID:", sessionId);
@@ -24,18 +29,12 @@ export async function getResponse(
     return {
       sessionId,
       botResponseText: 'The chatbot is not configured. Please contact support.',
+      buttons: [],
       content: {
         contentType: 'text',
         contentText: 'The chatbot is not configured. Please contact support.',
       },
     };
-  }
-
-  // This check is no longer strictly necessary since we removed the direct Genkit call,
-  // but it's good practice to ensure all required keys are present for potential future use.
-  if (!googleApiKey) {
-    console.error('GOOGLE_API_KEY is not set in environment variables.');
-    // We don't return an error here anymore because we are not using Genkit directly for the response.
   }
 
   try {
@@ -49,9 +48,10 @@ export async function getResponse(
     console.log("Voiceflow API Response:", JSON.stringify(voiceflowResult.response, null, 2));
 
     let botResponseText = '';
-    const trace = (voiceflowResult.response as any); // The response itself is the array of traces
+    let buttons: ChoiceButton[] = [];
+    const trace = (voiceflowResult.response as any);
     
-    if (Array.isArray(trace) && trace.length > 0) {
+    if (Array.isArray(trace)) {
       // Filter out all speak and text traces and join their messages.
       const textMessages = trace
         .filter(t => (t.type === 'speak' || t.type === 'text') && t.payload?.message)
@@ -60,19 +60,27 @@ export async function getResponse(
       if (textMessages.length > 0) {
         botResponseText = textMessages.join(' ');
       }
+      
+      // Find choice buttons
+      const choiceTrace = trace.find(t => t.type === 'choice' && t.payload?.buttons);
+      if (choiceTrace) {
+        buttons = choiceTrace.payload.buttons.map((btn: any) => ({
+          text: btn.name,
+          payload: btn.request.payload
+        }));
+      }
     }
     
     // Fallback logic if no text response is found
-    if (!botResponseText) {
+    if (!botResponseText && buttons.length === 0) {
       const isEnding = Array.isArray(trace) && trace.some(t => t.type === 'end');
       if (isEnding) {
         botResponseText = "Our conversation has ended. Feel free to start a new one!";
       } else {
-        console.warn("Received a trace from Voiceflow without a valid text/speak event:", trace);
+        console.warn("Received a trace from Voiceflow without a valid text/speak/choice event:", trace);
         botResponseText = "I received an unexpected response. Could you please try again?";
       }
     }
-
 
     const contentResult: DisplayContentOutput = {
       contentType: 'text',
@@ -81,14 +89,16 @@ export async function getResponse(
 
     return {
       sessionId: voiceflowResult.session_id,
-      content: contentResult,
       botResponseText,
+      buttons,
+      content: contentResult,
     };
   } catch (error) {
     console.error("Error during Voiceflow API call:", error);
     return {
       sessionId,
       botResponseText: "I'm having trouble connecting to my services. Please try again in a moment.",
+      buttons: [],
       content: {
         contentType: 'text',
         contentText: "I'm having trouble connecting to my services. Please try again in a moment.",

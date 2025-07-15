@@ -11,7 +11,7 @@ import { AlumotionLogo } from './logo';
 
 interface ChatPanelProps {
   messages: Message[];
-  onSendMessage: (text: string) => void;
+  onSendMessage: (text: string, isHidden?: boolean) => void;
   isBotTyping: boolean;
 }
 
@@ -32,6 +32,10 @@ export function ChatPanel({ messages, onSendMessage, isBotTyping }: ChatPanelPro
       setInput('');
     }
   };
+  
+  const handleButtonClick = (payload: string) => {
+    onSendMessage(payload, true);
+  };
 
   return (
     <div className="flex flex-col h-full bg-secondary/30">
@@ -42,9 +46,9 @@ export function ChatPanel({ messages, onSendMessage, isBotTyping }: ChatPanelPro
       <ScrollArea className="flex-1">
         <div className="p-4 space-y-6" ref={scrollViewportRef}>
           {messages.map((msg) => (
-            <ChatMessage key={msg.id} message={msg} />
+             !msg.isHidden && <ChatMessage key={msg.id} message={msg} onButtonClick={handleButtonClick} isBotTyping={isBotTyping} />
           ))}
-          {isBotTyping && <ChatMessage message={{ id: 'typing', sender: 'bot', isLoading: true }} />}
+          {isBotTyping && <ChatMessage message={{ id: 'typing', sender: 'bot', isLoading: true }} onButtonClick={() => {}} isBotTyping={isBotTyping} />}
         </div>
       </ScrollArea>
       <div className="p-4 border-t border-border bg-card">
