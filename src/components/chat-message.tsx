@@ -20,7 +20,6 @@ export function ChatMessage({ message, onButtonClick, isBotTyping }: ChatMessage
   const [utterance, setUtterance] = useState<SpeechSynthesisUtterance | null>(null);
 
   useEffect(() => {
-    // Create a text-only version of the message for speech synthesis
     const textToSpeak = message.text;
     
     if (isBot && textToSpeak) {
@@ -80,13 +79,13 @@ export function ChatMessage({ message, onButtonClick, isBotTyping }: ChatMessage
       </Avatar>
       <div className={cn(
         "max-w-md space-y-2 rounded-lg p-3 shadow-sm flex items-start gap-2",
-        isBot ? "bg-card text-card-foreground" : "bg-primary text-primary-foreground"
+        isBot ? "bg-card text-card-foreground" : "bg-[#FEF2F3] text-foreground"
       )}>
         <div className="flex-1 space-y-4">
           {message.text && (
              <div className={cn(
                 "prose prose-sm prose-p:my-0 prose-ul:my-0 prose-li:my-0 max-w-none text-current",
-                 isBot ? "prose-strong:text-card-foreground" : "prose-strong:text-primary-foreground"
+                 isBot ? "prose-strong:text-card-foreground" : "prose-strong:text-foreground"
               )}>
                 <ReactMarkdown>{message.text}</ReactMarkdown>
              </div>
