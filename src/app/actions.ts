@@ -15,6 +15,9 @@ type VoiceflowResponse = {
   content: DisplayContentOutput;
 };
 
+// This function now orchestrates the flow:
+// 1. Get raw response and instructions from Voiceflow.
+// 2. Pass those instructions to Genkit (displayContent) to format the final output.
 export async function getResponse(
   sessionId: string,
   message: string
@@ -46,35 +49,61 @@ export async function getResponse(
 
     const trace = voiceflowResult.response;
     let buttons: ChoiceButton[] = [];
-    let currentSolution: string | undefined = undefined;
+    let textResponse = '';
+    let displayInstruction: any = { type: 'text' }; // Default to text
+    let shouldCaptureLead = false;
+
 
     if (Array.isArray(trace)) {
-      const choiceTrace = trace.find(t => t.type === 'choice' && t.payload?.buttons);
-      if (choiceTrace) {
-        buttons = choiceTrace.payload.buttons.map((btn: any) => ({
-          text: btn.name,
-          payload: btn.request.payload,
-        }));
+      // Extract text, choices, and display instructions from the Voiceflow trace
+      for (const t of trace) {
+        if (t.type === 'text' && t.payload?.message) {
+          textResponse += t.payload.message + '\n';
+        }
+        if (t.type === 'choice' && t.payload?.buttons) {
+          buttons = t.payload.buttons.map((btn: any) => ({
+            text: btn.name,
+            payload: btn.request.payload,
+          }));
+        }
+        // Look for a custom code payload or a variable with display instructions
+        if ((t.type === 'code' && t.payload?.display) || t.payload?.variables?.display) {
+            try {
+                displayInstruction = t.payload.display || JSON.parse(t.payload.variables.display);
+            } catch (e) {
+                console.error("Failed to parse display instruction from Voiceflow:", e);
+            }
+        }
+        if (t.type === 'stream' && t.payload?.src) {
+           // Handle potential stream data if needed in the future
+        }
+
+        // Check for lead capture flag from Voiceflow
+        if(t.payload?.variables?.shouldCaptureLead === true) {
+          shouldCaptureLead = true;
+        }
       }
-
-      // Check for a solution context for the dynamic content display
-      const firstChoice = buttons.length > 0 ? buttons[0].text : undefined;
-      currentSolution = firstChoice;
     }
+    
+    textResponse = textResponse.trim();
 
+    // Now, call Genkit ONLY to format the output based on Voiceflow's instructions
     const contentResult = await displayContent({
+      voiceflowText: textResponse,
+      voiceflowButtons: buttons,
+      displayInstruction: displayInstruction,
       userInput: message,
-      currentSolution,
+      shouldCaptureLead: shouldCaptureLead
     });
 
-    // The text for the chat bubble now comes from the dedicated `chatResponse` field.
+    // The final bot response text comes from Genkit's formatted output
     const botResponseText = contentResult.chatResponse;
 
     return {
       sessionId: voiceflowResult.session_id,
       botResponseText,
       buttons,
-      content: contentResult, // This object now controls the left panel
+      content: contentResult,
     };
   } catch (error) {
     console.error("Errore durante la chiamata API a Voiceflow:", error);

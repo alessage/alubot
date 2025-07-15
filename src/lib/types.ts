@@ -1,5 +1,3 @@
-import type { DisplayContentOutput } from "@/ai/flows/dynamic-content-display";
-
 export type ChoiceButton = {
   text: string;
   payload: string;

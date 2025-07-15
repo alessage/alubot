@@ -1,30 +1,36 @@
 'use server';
 
 /**
- * @fileOverview Flow for dynamically displaying content (text, images, videos, HTML) based on user responses.
+ * @fileOverview Flow for formatting content based on instructions from Voiceflow.
+ * This flow does NOT decide what to show, it only formats the output.
  *
- * - `displayContent`: Function to determine and return content based on user input.
+ * - `displayContent`: Function to generate formatted HTML and chat responses.
  * - `DisplayContentInput`: Input type for the `displayContent` function.
  * - `DisplayContentOutput`: Output type for the `displayContent` function.
  */
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
+import type { ChoiceButton } from '@/lib/types';
 
+// The input now takes explicit instructions from Voiceflow
 const DisplayContentInputSchema = z.object({
-  userInput: z.string().describe('The user input from the chatbot interface.'),
-  currentSolution: z.string().optional().describe('The current solution being discussed.'),
-  context: z.record(z.any()).optional().describe('Optional context to help the LLM.'),
+  userInput: z.string().describe('The original user input.'),
+  voiceflowText: z.string().describe("The raw text response from Voiceflow."),
+  voiceflowButtons: z.array(z.object({text: z.string(), payload: z.any()})).optional().describe("Buttons provided by Voiceflow."),
+  displayInstruction: z.any().describe("A JSON object from Voiceflow with instructions on what to display (e.g., {type: 'image', url: '...'})."),
+  shouldCaptureLead: z.boolean().optional().describe("A flag from Voiceflow indicating if lead capture should be triggered."),
 });
 export type DisplayContentInput = z.infer<typeof DisplayContentInputSchema>;
 
+// The output schema remains the same, as it defines the final rendered content.
 const DisplayContentOutputSchema = z.object({
   contentType: z.enum(['text', 'image', 'video', 'slide', 'html']).describe('The type of content to display in the main panel.'),
   contentUrl: z.string().optional().describe('The URL of the image or video content.'),
   contentText: z.string().optional().describe('The HTML content for the main panel or a caption for an image.'),
   slideNumber: z.number().optional().describe('The slide number to advance to.'),
   shouldCaptureLead: z.boolean().optional().describe('Whether the chatbot should capture lead information.'),
-  chatResponse: z.string().describe('The text response to show in the chat bubble. This should be a friendly, conversational message.'),
+  chatResponse: z.string().describe('The final, formatted text response for the chat bubble (in ITALIAN).'),
 });
 export type DisplayContentOutput = z.infer<typeof DisplayContentOutputSchema>;
 
@@ -32,61 +38,56 @@ export async function displayContent(input: DisplayContentInput): Promise<Displa
   return displayContentFlow(input);
 }
 
+// The prompt is now much simpler. It doesn't analyze user input for intent.
+// It just formats the data it's given from Voiceflow.
 const displayContentPrompt = ai.definePrompt({
   name: 'displayContentPrompt',
   input: {schema: DisplayContentInputSchema},
   output: {schema: DisplayContentOutputSchema},
-  prompt: `You are an AI assistant for Alumotion, an industrial automation company. Your job is to generate two separate outputs:
-1.  A conversational response for the chat bubble ('chatResponse'). This should be friendly and in ITALIAN.
-2.  Instructions for what to display in the main content panel next to the chat ('contentType', 'contentUrl', etc.). This content should supplement the chat conversation, not just repeat it.
+  prompt: `You are an AI assistant for Alumotion, an industrial automation company.
+Your task is to act as a creative layer on top of a primary chatbot (Voiceflow). You will receive raw data and instructions from Voiceflow and must format it into a polished, user-friendly experience.
 
-**Content Panel Options:**
-- 'slide': Show a specific slide. Use 'slideNumber' (0: Robotics, 1: Linear Motion, 2: Conveyor Systems, 3: Machine Guarding).
-- 'image': Display an image. Provide its 'contentUrl' and an optional 'contentText' caption.
-- 'video': Display a video. Provide a 'contentUrl' (YouTube embed link).
-- 'html': Display rich HTML content. Use this for detailed info like specs or lists.
-- 'text': Show only default text content (used as a fallback or for welcome/end messages).
+**Your responsibilities:**
+1.  **Generate a Conversational Chat Response:** Take the raw text from Voiceflow ('voiceflowText') and transform it into a friendly, natural-sounding message in ITALIAN for the chat bubble ('chatResponse'). Do NOT just repeat the text; make it engaging.
+2.  **Prepare the Main Panel Content:** Based on the 'displayInstruction' JSON object from Voiceflow, determine the content for the main display panel.
+    - If the instruction is to show an image, video, or slide, set 'contentType', 'contentUrl', and 'slideNumber' accordingly.
+    - If the instruction provides HTML content, set 'contentType' to 'html' and pass the HTML to 'contentText'.
+    - Generate a descriptive 'contentText' for images or videos when one isn't provided.
+3.  **Handle Lead Capture:** If 'shouldCaptureLead' is true, set the 'shouldCaptureLead' field in your output to true.
 
-**Lead Capture:**
-Set 'shouldCaptureLead' to true when it is appropriate to ask for the user's contact information (e.g., after providing a solution, or if they ask for a quote).
-
-**TASK:**
-Analyze the user's input and determine the best content for the display panel and the most natural response for the chat. The chat response must be in ITALIAN.
+**Key Rule:** DO NOT invent information or decide the conversation topic. Your knowledge is limited to the instructions provided by Voiceflow. Your job is presentation and formatting ONLY.
 
 ---
-**Example Scenarios:**
+**Example Scenario:**
 
-1.  **User Input:** "Tell me about robotics"
-    **Your Output:**
-    {
-      "contentType": "slide",
-      "slideNumber": 0,
-      "chatResponse": "Certamente! Ecco una panoramica delle nostre soluzioni di robotica. C'è qualcosa in particolare che ti interessa?"
-    }
+**INPUT FROM YOUR SYSTEM (containing Voiceflow data):**
+{
+  "userInput": "Vorrei vedere la smerigliatura",
+  "voiceflowText": "Ecco i dettagli sulla smerigliatura robotizzata.",
+  "displayInstruction": {
+    "type": "html",
+    "html": "<h3>Smerigliatura Robotizzata</h3><p>La nostra soluzione garantisce una finitura perfetta. Automatizza il processo, migliorando sicurezza ed efficienza.</p><ul><li>Alta precisione</li><li>Sicurezza</li><li>Efficienza</li></ul><img src='https://marcog340.sg-host.com/wp-content/uploads/2025/06/soluzioni-smerigliatura.jpg' alt='Smerigliatura' class='w-full h-auto rounded-lg my-4 shadow-md' />"
+  },
+  "shouldCaptureLead": false
+}
 
-2.  **User Input:** "What are the details for Robotic Grinding?"
-    **Your Output:**
-    {
-      "contentType": "html",
-      "contentText": "<h3>Smerigliatura Robotizzata</h3><p>La nostra soluzione di smerigliatura robotizzata garantisce una finitura perfetta e costante su ogni pezzo. Utilizziamo robot collaborativi per automatizzare questo processo, migliorando la sicurezza e l'efficienza.</p><ul><li>Alta precisione</li><li>Sicurezza migliorata</li><li>Efficienza costante</li></ul><img src='https://marcog340.sg-host.com/wp-content/uploads/2025/06/soluzioni-smerigliatura.jpg' alt='Smerigliatura' class='w-full h-auto rounded-lg my-4 shadow-md' />",
-      "chatResponse": "La smerigliatura robotizzata è una delle nostre soluzioni Plug & Play più popolari. Ho messo alcuni dettagli nel pannello a sinistra. Vuoi vedere un video di come funziona?"
-    }
-
-3.  **User Input:** "That sounds great, I'd like a quote."
-    **Your Output:**
-    {
-      "contentType": "text",
-      "shouldCaptureLead": true,
-      "chatResponse": "Ottimo! Per preparare un preventivo, ho solo bisogno di qualche informazione. Puoi compilare il modulo che è apparso nella chat?"
-    }
+**YOUR EXPECTED OUTPUT:**
+{
+  "contentType": "html",
+  "contentText": "<h3>Smerigliatura Robotizzata</h3><p>La nostra soluzione garantisce una finitura perfetta. Automatizza il processo, migliorando sicurezza ed efficienza.</p><ul><li>Alta precisione</li><li>Sicurezza</li><li>Efficienza</li></ul><img src='https://marcog340.sg-host.com/wp-content/uploads/2025/06/soluzioni-smerigliatura.jpg' alt='Smerigliatura' class='w-full h-auto rounded-lg my-4 shadow-md' />",
+  "chatResponse": "Certamente! Ho visualizzato i dettagli sulla smerigliatura robotizzata nel pannello a sinistra. C'è altro che vorresti sapere?",
+  "shouldCaptureLead": false
+}
 ---
 
 **CURRENT REQUEST:**
 - **User Input:** "{{userInput}}"
-- **Current Solution/Topic:** "{{currentSolution}}"
-- **Context:** {{{context}}}
+- **Voiceflow Raw Text:** "{{voiceflowText}}"
+- **Voiceflow Display Instruction:** {{{jsonStringify displayInstruction}}}
+- **Voiceflow Should Capture Lead:** {{shouldCaptureLead}}
 
-Generate your response now.`,
+Generate your formatted output now.
+`,
 });
 
 const displayContentFlow = ai.defineFlow(
@@ -95,8 +96,32 @@ const displayContentFlow = ai.defineFlow(
     inputSchema: DisplayContentInputSchema,
     outputSchema: DisplayContentOutputSchema,
   },
-  async input => {
-    const {output} = await displayContentPrompt(input);
-    return output!;
+  async (input) => {
+    // The core logic is now just a single call to the prompt.
+    // The prompt is responsible for correctly interpreting the displayInstruction.
+    const { output } = await displayContentPrompt({
+        ...input,
+        // Helper to safely stringify the instruction for the prompt
+        displayInstruction: JSON.stringify(input.displayInstruction, null, 2)
+    });
+    
+    // Ensure the output is not null before returning.
+    if (!output) {
+      throw new Error("Genkit flow failed to generate an output.");
+    }
+
+    // Map the instruction directly to the output if the LLM fails to do so.
+    // This is a fallback to make the system more robust.
+    const instruction = input.displayInstruction;
+    if (instruction) {
+        if(instruction.type && !output.contentType) output.contentType = instruction.type;
+        if(instruction.url && !output.contentUrl) output.contentUrl = instruction.url;
+        if(instruction.html && !output.contentText) output.contentText = instruction.html;
+        if(typeof instruction.slideNumber === 'number' && !output.slideNumber) output.slideNumber = instruction.slideNumber;
+    }
+    output.shouldCaptureLead = input.shouldCaptureLead;
+
+
+    return output;
   }
 );
