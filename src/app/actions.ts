@@ -30,7 +30,7 @@ export async function getResponse(
       sessionId,
       botResponseText: errorText,
       buttons: [],
-      content: { contentType: 'text', contentText: errorText },
+      content: { contentType: 'text', contentText: errorText, chatResponse: errorText },
     };
   }
 
@@ -45,19 +45,10 @@ export async function getResponse(
     console.log("Risposta API Voiceflow:", JSON.stringify(voiceflowResult.response, null, 2));
 
     const trace = voiceflowResult.response;
-    let botResponseText = '';
     let buttons: ChoiceButton[] = [];
     let currentSolution: string | undefined = undefined;
 
     if (Array.isArray(trace)) {
-      const textMessages = trace
-        .filter(t => (t.type === 'speak' || t.type === 'text') && t.payload?.message)
-        .map(t => t.payload.message);
-
-      if (textMessages.length > 0) {
-        botResponseText = textMessages.join(' ');
-      }
-
       const choiceTrace = trace.find(t => t.type === 'choice' && t.payload?.buttons);
       if (choiceTrace) {
         buttons = choiceTrace.payload.buttons.map((btn: any) => ({
@@ -69,16 +60,6 @@ export async function getResponse(
       // Check for a solution context for the dynamic content display
       const firstChoice = buttons.length > 0 ? buttons[0].text : undefined;
       currentSolution = firstChoice;
-
-      if (!botResponseText && buttons.length === 0) {
-        const isEnding = trace.some(t => t.type === 'end');
-        if (isEnding) {
-          botResponseText = "La nostra conversazione è terminata. Sentiti libero di iniziarne una nuova!";
-        } else {
-          console.warn("Ricevuta una traccia da Voiceflow senza un evento valido di tipo text/speak/choice:", trace);
-          botResponseText = "Ho ricevuto una risposta inaspettata. Potresti riprovare?";
-        }
-      }
     }
 
     const contentResult = await displayContent({
@@ -86,11 +67,14 @@ export async function getResponse(
       currentSolution,
     });
 
+    // The text for the chat bubble now comes from the dedicated `chatResponse` field.
+    const botResponseText = contentResult.chatResponse;
+
     return {
       sessionId: voiceflowResult.session_id,
       botResponseText,
       buttons,
-      content: contentResult,
+      content: contentResult, // This object now controls the left panel
     };
   } catch (error) {
     console.error("Errore durante la chiamata API a Voiceflow:", error);
@@ -99,7 +83,7 @@ export async function getResponse(
       sessionId,
       botResponseText: errorText,
       buttons: [],
-      content: { contentType: 'text', contentText: errorText },
+      content: { contentType: 'text', contentText: errorText, chatResponse: errorText },
     };
   }
 }

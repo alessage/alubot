@@ -20,7 +20,7 @@ export function ChatMessage({ message, onButtonClick, isBotTyping }: ChatMessage
 
   useEffect(() => {
     // Create a text-only version of the message for speech synthesis
-    const textToSpeak = message.text || (message.content?.contentType === 'html' && message.content.contentText ? new DOMParser().parseFromString(message.content.contentText, "text/html").body.textContent : '');
+    const textToSpeak = message.text;
     
     if (isBot && textToSpeak) {
       const newUtterance = new SpeechSynthesisUtterance(textToSpeak);
@@ -34,7 +34,7 @@ export function ChatMessage({ message, onButtonClick, isBotTyping }: ChatMessage
         speechSynthesis.cancel();
       }
     };
-  }, [message.text, message.content, isBot]);
+  }, [message.text, isBot]);
 
   const handlePlayPause = () => {
     if (!utterance) return;
@@ -67,7 +67,7 @@ export function ChatMessage({ message, onButtonClick, isBotTyping }: ChatMessage
     );
   }
   
-  const hasTextContent = message.text || (message.content?.contentType === 'html' && message.content.contentText);
+  const hasTextContent = !!message.text;
 
   return (
     <div className={cn("flex items-end gap-3 animate-fade-in", isBot ? "justify-start" : "justify-end flex-row-reverse")}>
@@ -81,12 +81,8 @@ export function ChatMessage({ message, onButtonClick, isBotTyping }: ChatMessage
         isBot ? "bg-card text-card-foreground" : "bg-primary text-primary-foreground"
       )}>
         <div className="flex-1 space-y-4">
-          {message.text && message.content?.contentType !== 'html' && <p className="text-sm leading-relaxed whitespace-pre-wrap">{message.text}</p>}
+          {message.text && <p className="text-sm leading-relaxed whitespace-pre-wrap">{message.text}</p>}
           
-          {isBot && message.content?.contentType === 'html' && message.content.contentText && (
-             <div className="prose prose-sm max-w-none text-card-foreground" dangerouslySetInnerHTML={{ __html: message.content.contentText }} />
-          )}
-
           {isBot && message.buttons && message.buttons.length > 0 && (
             <div className="flex flex-wrap gap-2 pt-2">
               {message.buttons.map((button, index) => (
@@ -104,7 +100,7 @@ export function ChatMessage({ message, onButtonClick, isBotTyping }: ChatMessage
             </div>
           )}
 
-          {isBot && message.content?.shouldCaptureLead && (
+          {isBot && message.shouldCaptureLead && (
             <Card className="mt-4 bg-background">
               <CardHeader className="p-4">
                 <CardTitle className="font-headline text-base">Contattaci per un preventivo</CardTitle>

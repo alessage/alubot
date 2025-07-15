@@ -19,11 +19,12 @@ const DisplayContentInputSchema = z.object({
 export type DisplayContentInput = z.infer<typeof DisplayContentInputSchema>;
 
 const DisplayContentOutputSchema = z.object({
-  contentType: z.enum(['text', 'image', 'video', 'slide', 'html']).describe('The type of content to display.'),
-  contentUrl: z.string().optional().describe('The URL of the content, if applicable.'),
-  contentText: z.string().optional().describe('The text or HTML content to display.'),
-  slideNumber: z.number().optional().describe('The slide number to advance to, if applicable'),
-  shouldCaptureLead: z.boolean().optional().describe('Whether the chatbot should capture lead information'),
+  contentType: z.enum(['text', 'image', 'video', 'slide', 'html']).describe('The type of content to display in the main panel.'),
+  contentUrl: z.string().optional().describe('The URL of the image or video content.'),
+  contentText: z.string().optional().describe('The HTML content for the main panel or a caption for an image.'),
+  slideNumber: z.number().optional().describe('The slide number to advance to.'),
+  shouldCaptureLead: z.boolean().optional().describe('Whether the chatbot should capture lead information.'),
+  chatResponse: z.string().describe('The text response to show in the chat bubble. This should be a friendly, conversational message.'),
 });
 export type DisplayContentOutput = z.infer<typeof DisplayContentOutputSchema>;
 
@@ -35,38 +36,57 @@ const displayContentPrompt = ai.definePrompt({
   name: 'displayContentPrompt',
   input: {schema: DisplayContentInputSchema},
   output: {schema: DisplayContentOutputSchema},
-  prompt: `You are an AI assistant for Alumotion, a company specializing in industrial automation solutions.
-Your task is to decide what content to show in the main display panel next to the chat, and also format the response text for the chat bubble itself.
-The content should be relevant to the user's query and the current topic of conversation. The response should be in ITALIAN.
+  prompt: `You are an AI assistant for Alumotion, an industrial automation company. Your job is to generate two separate outputs:
+1.  A conversational response for the chat bubble ('chatResponse'). This should be friendly and in ITALIAN.
+2.  Instructions for what to display in the main content panel next to the chat ('contentType', 'contentUrl', etc.). This content should supplement the chat conversation, not just repeat it.
 
-You can choose to display:
-- 'slide': Show a specific slide from the main carousel. Use 'slideNumber' to specify the index (0 for Robotics, 1 for Linear Motion, 2 for Conveyor Systems, 3 for Machine Guarding).
-- 'image': Display a specific image. Provide a 'contentUrl' and optional 'contentText' for the caption.
-- 'video': Display a video. Provide a 'contentUrl' for a YouTube embed link.
-- 'html': Format the response as a rich HTML block. This is the preferred method for detailed answers. Use tags like <h3>, <p>, <ul>, <li>, and <strong> to structure the information elegantly. You can embed images using <img src='...' alt='...' class='w-full h-auto rounded-lg my-4 shadow-md' />. Ensure all HTML is well-formed.
-- 'text': For very short messages, show only default text content.
+**Content Panel Options:**
+- 'slide': Show a specific slide. Use 'slideNumber' (0: Robotics, 1: Linear Motion, 2: Conveyor Systems, 3: Machine Guarding).
+- 'image': Display an image. Provide its 'contentUrl' and an optional 'contentText' caption.
+- 'video': Display a video. Provide a 'contentUrl' (YouTube embed link).
+- 'html': Display rich HTML content. Use this for detailed info like specs or lists.
+- 'text': Show only default text content (used as a fallback or for welcome/end messages).
 
-You can also decide if it's a good time to ask for the user's contact information by setting 'shouldCaptureLead' to true. For example, after providing a detailed solution or if the user asks to be contacted.
+**Lead Capture:**
+Set 'shouldCaptureLead' to true when it is appropriate to ask for the user's contact information (e.g., after providing a solution, or if they ask for a quote).
 
-User Input: "{{userInput}}"
-Current Solution/Topic: "{{currentSolution}}"
+**TASK:**
+Analyze the user's input and determine the best content for the display panel and the most natural response for the chat. The chat response must be in ITALIAN.
 
-Analyze the input and respond with the most appropriate content type and data.
+---
+**Example Scenarios:**
 
-Examples:
-- If user says "Tell me about robotics", you should respond with: { "contentType": "slide", "slideNumber": 0 }
-- If user asks for details about "Smerigliatura", respond with: { "contentType": "html", "contentText": "<h3>Smerigliatura Robotizzata</h3><p>La nostra soluzione di smerigliatura robotizzata garantisce una finitura perfetta e costante su ogni pezzo. Utilizziamo robot collaborativi per automatizzare questo processo, migliorando la sicurezza e l'efficienza.</p><img src='https://marcog340.sg-host.com/wp-content/uploads/2025/06/soluzioni-smerigliatura.jpg' alt='Smerigliatura' class='w-full h-auto rounded-lg my-4 shadow-md' />" }
-- If user asks for a video, respond with: { "contentType": "video", "contentUrl": "https://www.youtube.com/embed/dQw4w9WgXcQ" }
-- If the conversation seems to be concluding or the user requests a quote, respond with: { "shouldCaptureLead": true, "contentType": "text" }
+1.  **User Input:** "Tell me about robotics"
+    **Your Output:**
+    {
+      "contentType": "slide",
+      "slideNumber": 0,
+      "chatResponse": "Certamente! Ecco una panoramica delle nostre soluzioni di robotica. C'è qualcosa in particolare che ti interessa?"
+    }
 
-Based on the user's input, determine the type of content to display and provide the relevant content URL or text. The response must be in Italian.
+2.  **User Input:** "What are the details for Robotic Grinding?"
+    **Your Output:**
+    {
+      "contentType": "html",
+      "contentText": "<h3>Smerigliatura Robotizzata</h3><p>La nostra soluzione di smerigliatura robotizzata garantisce una finitura perfetta e costante su ogni pezzo. Utilizziamo robot collaborativi per automatizzare questo processo, migliorando la sicurezza e l'efficienza.</p><ul><li>Alta precisione</li><li>Sicurezza migliorata</li><li>Efficienza costante</li></ul><img src='https://marcog340.sg-host.com/wp-content/uploads/2025/06/soluzioni-smerigliatura.jpg' alt='Smerigliatura' class='w-full h-auto rounded-lg my-4 shadow-md' />",
+      "chatResponse": "La smerigliatura robotizzata è una delle nostre soluzioni Plug & Play più popolari. Ho messo alcuni dettagli nel pannello a sinistra. Vuoi vedere un video di come funziona?"
+    }
 
-User Input: {{{userInput}}}
-Current Solution: {{{currentSolution}}}
-Context: {{{context}}}
+3.  **User Input:** "That sounds great, I'd like a quote."
+    **Your Output:**
+    {
+      "contentType": "text",
+      "shouldCaptureLead": true,
+      "chatResponse": "Ottimo! Per preparare un preventivo, ho solo bisogno di qualche informazione. Puoi compilare il modulo che è apparso nella chat?"
+    }
+---
 
-Consider whether or not the chatbot should capture lead information at this point in the conversation.
-`,
+**CURRENT REQUEST:**
+- **User Input:** "{{userInput}}"
+- **Current Solution/Topic:** "{{currentSolution}}"
+- **Context:** {{{context}}}
+
+Generate your response now.`,
 });
 
 const displayContentFlow = ai.defineFlow(

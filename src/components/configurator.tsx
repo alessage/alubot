@@ -25,7 +25,7 @@ export function Configurator({ initialMessage }: ConfiguratorProps) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [sessionId, setSessionId] = useState<string>('');
   const [isBotTyping, setIsBotTyping] = useState(true);
-  const [dynamicContent, setDynamicContent] = useState<DisplayContentOutput>({ contentType: 'text' });
+  const [dynamicContent, setDynamicContent] = useState<DisplayContentOutput>({ contentType: 'text', chatResponse: '' });
 
   const startConversation = useCallback(async () => {
     setIsBotTyping(true);
@@ -42,8 +42,8 @@ export function Configurator({ initialMessage }: ConfiguratorProps) {
         id: genId(),
         sender: 'bot',
         text: botResponseText,
-        content: content,
         buttons: buttons,
+        shouldCaptureLead: content.shouldCaptureLead,
       };
       
       // If there was an initial message from a click, add it to the chat history
@@ -78,7 +78,8 @@ export function Configurator({ initialMessage }: ConfiguratorProps) {
     const userMessage: Message = { id: genId(), sender: 'user', text, isHidden };
     setMessages(prev => [...prev, userMessage]);
     setIsBotTyping(true);
-    setDynamicContent({ contentType: 'text' }); // Reset content panel while waiting
+    // Let's keep the previous content visible while waiting for the new one for a better UX
+    // setDynamicContent({ contentType: 'text', chatResponse:'' });
 
     try {
       const { sessionId: newSessionId, content, botResponseText, buttons } = await getResponse(sessionId, text);
@@ -87,8 +88,8 @@ export function Configurator({ initialMessage }: ConfiguratorProps) {
         id: genId(),
         sender: 'bot',
         text: botResponseText,
-        content: content,
         buttons: buttons,
+        shouldCaptureLead: content.shouldCaptureLead,
       };
       setMessages(prev => [...prev, botMessage]);
       setDynamicContent(content);

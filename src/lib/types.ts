@@ -9,10 +9,10 @@ export type Message = {
   id: string;
   sender: 'user' | 'bot';
   text?: string;
-  content?: DisplayContentOutput;
   isLoading?: boolean;
   buttons?: ChoiceButton[];
   isHidden?: boolean;
+  shouldCaptureLead?: boolean;
 };
 
 export type Slide = {
