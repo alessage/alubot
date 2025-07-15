@@ -55,27 +55,31 @@ export async function getResponse(
 
     console.log("Voiceflow API Response:", JSON.stringify(voiceflowResult.response, null, 2));
 
-    let botResponseText = 'An error occurred while processing your request.';
+    let botResponseText = '';
     const trace = (voiceflowResult.response as any)?.trace as any[];
     
     if (Array.isArray(trace) && trace.length > 0) {
-      // Find the last text or speak message in the trace by searching backwards.
-      const reversedTrace = [...trace].reverse();
-      const textTrace = reversedTrace.find(t => (t.type === 'text' || t.type === 'speak') && t.payload.message);
+      // Filter out all speak and text traces and join their messages.
+      const textMessages = trace
+        .filter(t => (t.type === 'speak' || t.type === 'text') && t.payload?.message)
+        .map(t => t.payload.message);
 
-      if (textTrace) {
-          botResponseText = textTrace.payload.message;
-      } else if (trace.some(t => t.type === 'end')) {
-          // If no text response is found but the conversation ended, use an end message.
-          botResponseText = "Our conversation has ended. Feel free to start a new one!";
+      if (textMessages.length > 0) {
+        botResponseText = textMessages.join(' ');
+      }
+    }
+    
+    // Fallback logic if no text response is found
+    if (!botResponseText) {
+      const isEnding = trace?.some(t => t.type === 'end');
+      if (isEnding) {
+        botResponseText = "Our conversation has ended. Feel free to start a new one!";
       } else {
-        console.warn("Received a trace from Voiceflow without a text/speak or end event:", trace);
+        console.warn("Received a trace from Voiceflow without a valid text/speak event:", trace);
         botResponseText = "I received an unexpected response. Could you please try again?";
       }
-    } else {
-        console.warn("Received an empty or invalid trace from Voiceflow:", trace);
-        botResponseText = "I received an unexpected response. Could you please try again?";
     }
+
 
     const contentResult: DisplayContentOutput = {
       contentType: 'text',
