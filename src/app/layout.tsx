@@ -1,7 +1,6 @@
 import type {Metadata} from 'next';
 import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
-import 'regenerator-runtime/runtime';
 import { AlumotionLogo } from '@/components/logo';
 import { Button } from '@/components/ui/button';
 

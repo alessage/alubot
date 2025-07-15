@@ -1,4 +1,5 @@
 'use client';
+import 'regenerator-runtime/runtime';
 
 import { useState, useRef, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
