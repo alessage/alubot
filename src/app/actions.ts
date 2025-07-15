@@ -47,15 +47,19 @@ export async function getResponse(
         }
         if (item.type === 'setV2') {
            if (item.payload?.display) {
-             try {
-                // Tentativo di parsing per validare il JSON
-                const parsedInstruction = JSON.parse(item.payload.display);
-                // Se il parsing ha successo, usiamo l'oggetto parsato
-                displayInstruction = parsedInstruction;
-             } catch(e) {
-                console.error("Errore nel parsing di 'display', verrà trattato come testo semplice:", item.payload.display, e);
-                // Fallback a un oggetto di testo se il JSON non è valido
-                displayInstruction = { type: 'text', text: item.payload.display };
+             const displayData = item.payload.display;
+             if (typeof displayData === 'string') {
+               try {
+                  const parsedInstruction = JSON.parse(displayData);
+                  displayInstruction = parsedInstruction;
+               } catch(e) {
+                  console.error("Errore nel parsing di 'display', verrà trattato come testo semplice:", displayData, e);
+                  displayInstruction = { type: 'text', text: displayData };
+               }
+             } else if (typeof displayData === 'object' && displayData !== null) {
+                displayInstruction = displayData;
+             } else {
+                displayInstruction = { type: 'text', text: String(displayData) };
              }
            }
            if (item.payload?.shouldCaptureLead === true) {
@@ -66,7 +70,7 @@ export async function getResponse(
     }
     
     textResponse = textResponse.trim();
-    if (!textResponse) {
+    if (!textResponse && buttons.length === 0) {
       textResponse = "Ho ricevuto la tua richiesta, ma non ho un testo da mostrare. Prova a chiedere altro.";
     }
 
