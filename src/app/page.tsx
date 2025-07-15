@@ -140,52 +140,52 @@ export default function Home() {
 
   useEffect(() => {
     const startConversation = async () => {
-      if (isChatOpen && messages.length === 0) {
-        const messageToSend = initialMessage || 'start_conversation';
-        const isHidden = !!initialMessage;
-        
-        // Force agent mode to false for the very first welcome message for consistency.
-        const isAgent = false; 
-
-        if (isHidden) {
-            const userMessage: Message = { id: genId(), sender: 'user', text: messageToSend, isHidden: true };
-            setMessages(prev => [...prev, userMessage]);
+        if (isChatOpen && messages.length === 0) {
+            setIsBotTyping(true);
+            const messageToSend = initialMessage || 'start_conversation';
+            
+            // For the very first message, we send it hidden if it's a contextual start
+            const isHidden = !!initialMessage; 
+            if (isHidden) {
+                const userMessage: Message = { id: genId(), sender: 'user', text: messageToSend, isHidden: true };
+                setMessages(prev => [...prev, userMessage]);
+            }
+            
+            // Force agent mode to false for the very first welcome message for consistency.
+            const isAgent = false; 
+            
+            try {
+                const { content, botResponseText, buttons, source } = await getResponse(sessionId, messageToSend, isAgent);
+                const botMessage: Message = {
+                    id: genId(),
+                    sender: 'bot',
+                    text: botResponseText,
+                    buttons: buttons,
+                    shouldCaptureLead: content.shouldCaptureLead,
+                    source: source,
+                };
+                setMessages(prev => [...prev, botMessage]);
+                setDynamicContent(content);
+            } catch (error) {
+                console.error("Failed to get initial response:", error);
+                const errorMessage: Message = {
+                    id: genId(),
+                    sender: 'bot',
+                    text: 'Spiacenti, ho riscontrato un errore. Riprova.',
+                    source: 'voiceflow',
+                };
+                setMessages(prev => [...prev, errorMessage]);
+            } finally {
+                setIsBotTyping(false);
+                if (initialMessage) {
+                    setInitialMessage(null);
+                }
+            }
         }
-        
-        setIsBotTyping(true);
-        try {
-          const { content, botResponseText, buttons, source } = await getResponse(sessionId, messageToSend, isAgent);
-          const botMessage: Message = {
-            id: genId(),
-            sender: 'bot',
-            text: botResponseText,
-            buttons: buttons,
-            shouldCaptureLead: content.shouldCaptureLead,
-            source: source,
-          };
-          setMessages(prev => [...prev, botMessage]);
-          setDynamicContent(content);
-        } catch (error) {
-          console.error("Failed to get initial response:", error);
-          const errorMessage: Message = {
-            id: genId(),
-            sender: 'bot',
-            text: 'Spiacenti, ho riscontrato un errore. Riprova.',
-            source: 'voiceflow',
-          };
-          setMessages(prev => [...prev, errorMessage]);
-        } finally {
-          setIsBotTyping(false);
-          // Clear initial message after it has been processed
-          if (initialMessage) {
-            setInitialMessage(null);
-          }
-        }
-      }
     };
     startConversation();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isChatOpen, initialMessage]);
+}, [isChatOpen, initialMessage]); // Only re-run when chat is opened or initial message changes
 
 
   const handleSolutionClick = (solutionTitle: string) => {

@@ -32,7 +32,6 @@ export async function getResponse(
     const trace = voiceflowResult.response;
     let textResponse = '';
     let buttons: ChoiceButton[] = [];
-    // CRITICAL FIX: Always initialize displayInstruction with a safe default.
     let displayInstruction: any = { type: 'text' }; 
     let shouldCaptureLead = false;
 
