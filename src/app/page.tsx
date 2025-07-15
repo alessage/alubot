@@ -80,7 +80,6 @@ type ModalWidth = 'w-[85%]' | 'w-[90%]' | 'w-full';
 
 export default function Home() {
   const [isChatOpen, setIsChatOpen] = useState(false);
-  const [initialMessage, setInitialMessage] = useState<string | null>(null);
   
   // State for user-selectable options
   const [chatViewMode, setChatViewMode] = useState<ChatViewMode>('modal');
@@ -97,11 +96,6 @@ export default function Home() {
   const { messages, sessionId, setMessages, clearChat } = usePersistentChat(isPersistenceEnabled);
 
   const configuratorKey = `${isPersistenceEnabled}-${isAgentModeEnabled}-${chatViewMode}-${sheetWidth}-${modalWidth}`;
-
-  const openChat = (message: string | null) => {
-    setInitialMessage(message);
-    setIsChatOpen(true);
-  };
   
   const handleSendMessage = useCallback(async (text: string, isHidden: boolean = false) => {
     if (!text.trim()) return;
@@ -140,68 +134,35 @@ export default function Home() {
 
   useEffect(() => {
     const startConversation = async () => {
-        if (isChatOpen && messages.length === 0) {
-            setIsBotTyping(true);
-            const messageToSend = initialMessage || 'start_conversation';
-            
-            // For the very first message, we send it hidden if it's a contextual start
-            const isHidden = !!initialMessage; 
-            if (isHidden) {
-                const userMessage: Message = { id: genId(), sender: 'user', text: messageToSend, isHidden: true };
-                setMessages(prev => [...prev, userMessage]);
-            }
-            
-            // Force agent mode to false for the very first welcome message for consistency.
-            const isAgent = false; 
-            
-            try {
-                const { content, botResponseText, buttons, source } = await getResponse(sessionId, messageToSend, isAgent);
-                const botMessage: Message = {
-                    id: genId(),
-                    sender: 'bot',
-                    text: botResponseText,
-                    buttons: buttons,
-                    shouldCaptureLead: content.shouldCaptureLead,
-                    source: source,
-                };
-                setMessages(prev => [...prev, botMessage]);
-                setDynamicContent(content);
-            } catch (error) {
-                console.error("Failed to get initial response:", error);
-                const errorMessage: Message = {
-                    id: genId(),
-                    sender: 'bot',
-                    text: 'Spiacenti, ho riscontrato un errore. Riprova.',
-                    source: 'voiceflow',
-                };
-                setMessages(prev => [...prev, errorMessage]);
-            } finally {
-                setIsBotTyping(false);
-                if (initialMessage) {
-                    setInitialMessage(null);
-                }
-            }
-        }
+      // Start conversation only when chat opens and there are no messages
+      if (isChatOpen && messages.length === 0) {
+        await handleSendMessage('start_conversation', true);
+      }
     };
     startConversation();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-}, [isChatOpen, initialMessage]); // Only re-run when chat is opened or initial message changes
+  }, [isChatOpen]);
 
 
   const handleSolutionClick = (solutionTitle: string) => {
-    openChat(`Vorrei maggiori informazioni sulla soluzione: ${solutionTitle}`);
+    if (!isChatOpen) setIsChatOpen(true);
+    handleSendMessage(`Vorrei maggiori informazioni sulla soluzione: ${solutionTitle}`);
   };
   
   const handleSupportClick = () => {
-    openChat('Ho bisogno di assistenza tecnica');
+    if (!isChatOpen) setIsChatOpen(true);
+    handleSendMessage('Ho bisogno di assistenza tecnica');
   }
   
   const handleConfiguratorClick = () => {
-    openChat(null);
+    if (!isChatOpen) {
+      setIsChatOpen(true);
+    }
   }
 
   const handleAdvantageClick = (advantageTitle: string) => {
-    openChat(`Potresti darmi più dettagli sul vantaggio "${advantageTitle}"?`);
+    if (!isChatOpen) setIsChatOpen(true);
+    handleSendMessage(`Potresti darmi più dettagli sul vantaggio "${advantageTitle}"?`);
   };
   
   const handleClearChat = () => {
@@ -215,9 +176,6 @@ export default function Home() {
 
   const onOpenChange = (isOpen: boolean) => {
     setIsChatOpen(isOpen);
-    if (!isOpen) {
-      setInitialMessage(null);
-    }
   };
 
   const showMainPageDynamicContent = isAgentModeEnabled && dynamicContent.mainPageContent;
