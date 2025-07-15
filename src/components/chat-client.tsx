@@ -15,9 +15,10 @@ interface ChatPanelProps {
   messages: Message[];
   onSendMessage: (text: string, isHidden?: boolean) => void;
   isBotTyping: boolean;
+  initialInput?: string;
 }
 
-export function ChatClient({ messages, onSendMessage, isBotTyping }: ChatPanelProps) {
+export function ChatClient({ messages, onSendMessage, isBotTyping, initialInput }: ChatPanelProps) {
   const [input, setInput] = useState('');
   const scrollViewportRef = useRef<HTMLDivElement>(null);
 
@@ -27,6 +28,12 @@ export function ChatClient({ messages, onSendMessage, isBotTyping }: ChatPanelPr
     resetTranscript,
     browserSupportsSpeechRecognition
   } = useSpeechRecognition();
+
+  useEffect(() => {
+    if (initialInput) {
+      setInput(initialInput);
+    }
+  }, [initialInput]);
 
   useEffect(() => {
     setInput(transcript);

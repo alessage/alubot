@@ -12,6 +12,7 @@ interface ChatPanelProps {
   messages: Message[];
   onSendMessage: (text: string, isHidden?: boolean) => void;
   isBotTyping: boolean;
+  initialInput?: string;
 }
 
 function ChatSkeleton() {

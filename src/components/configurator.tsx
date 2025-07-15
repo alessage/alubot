@@ -5,8 +5,6 @@ import { ChatPanel } from '@/components/chat-panel';
 import { ConfigurationPanel } from '@/components/configuration-panel';
 import type { Message, Slide, DisplayContentOutput } from '@/lib/types';
 import { getResponse } from '@/app/actions';
-import { Card } from './ui/card';
-
 
 const genId = () => Date.now().toString(36) + Math.random().toString(36).substring(2);
 
@@ -31,45 +29,43 @@ export function Configurator({ initialMessage }: ConfiguratorProps) {
   const [sessionId, setSessionId] = useState<string>('');
   const [isBotTyping, setIsBotTyping] = useState(true);
   const [dynamicContent, setDynamicContent] = useState<DisplayContentOutput>(DEFAULT_CONTENT);
+  const [initialInput, setInitialInput] = useState<string | undefined>(initialMessage);
 
   const startConversation = useCallback(async () => {
     setIsBotTyping(true);
     const newSessionId = genId();
     setSessionId(newSessionId);
-    
-    const firstMessage = initialMessage || 'start_conversation';
-    
-    try {
-      const { content, botResponseText, buttons } = await getResponse(newSessionId, firstMessage);
-      
-      const welcomeMessage: Message = {
-        id: genId(),
-        sender: 'bot',
-        text: botResponseText,
-        buttons: buttons,
-        shouldCaptureLead: content.shouldCaptureLead,
-      };
-      
-      const initialMessages: Message[] = [];
-      if (initialMessage) {
-        // This is a hidden message to represent the user's action, but it's not displayed.
-        initialMessages.push({ id: genId(), sender: 'user', text: firstMessage, isHidden: true });
+
+    // Se l'utente non ha cliccato su un pulsante, otteniamo il messaggio di benvenuto
+    if (!initialMessage) {
+      try {
+        const { content, botResponseText, buttons } = await getResponse(newSessionId, 'start_conversation');
+        
+        const welcomeMessage: Message = {
+          id: genId(),
+          sender: 'bot',
+          text: botResponseText,
+          buttons: buttons,
+          shouldCaptureLead: content.shouldCaptureLead,
+        };
+        
+        setMessages([welcomeMessage]);
+        setDynamicContent(content);
+      } catch (error) {
+        console.error("Impossibile avviare la conversazione:", error);
+        setMessages([{
+          id: genId(),
+          sender: 'bot',
+          text: 'Spiacenti, non è stato possibile connettersi al server. Si prega di aggiornare la pagina.'
+        }]);
       }
-      initialMessages.push(welcomeMessage);
-
-      setMessages(initialMessages);
-      setDynamicContent(content);
-
-    } catch (error) {
-      console.error("Impossibile avviare la conversazione:", error);
-      setMessages([{
-        id: genId(),
-        sender: 'bot',
-        text: 'Spiacenti, non è stato possibile connettersi al server. Si prega di aggiornare la pagina.'
-      }]);
-    } finally {
-      setIsBotTyping(false);
     }
+    
+    // Se c'è un messaggio iniziale, non facciamo nulla qui,
+    // l'input verrà pre-compilato e l'utente avvierà la conversazione.
+    // L'ID di sessione è già impostato.
+    
+    setIsBotTyping(false);
   }, [initialMessage]);
 
   useEffect(() => {
@@ -78,6 +74,11 @@ export function Configurator({ initialMessage }: ConfiguratorProps) {
 
   const handleSendMessage = async (text: string, isHidden: boolean = false) => {
     if (!text.trim() || isBotTyping) return;
+
+    // Se l'input pre-compilato è stato inviato, lo cancelliamo
+    if (initialInput && text === initialInput) {
+      setInitialInput(undefined);
+    }
 
     const userMessage: Message = { id: genId(), sender: 'user', text, isHidden };
     setMessages(prev => [...prev, userMessage]);
@@ -118,6 +119,7 @@ export function Configurator({ initialMessage }: ConfiguratorProps) {
             messages={messages}
             onSendMessage={handleSendMessage}
             isBotTyping={isBotTyping}
+            initialInput={initialInput}
           />
         </div>
       </div>
