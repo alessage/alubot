@@ -45,38 +45,54 @@ const voiceflowIntegrationFlow = ai.defineFlow(
     
     const userId = session_id || 'default-' + Math.random().toString(36).substring(7);
 
-    const response = await fetch(`https://general-runtime.voiceflow.com/state/user/${userId}/interact`,
-      {
-        method: 'POST',
-        headers: {
-          'Authorization': apiKey,
-          'Content-Type': 'application/json',
-          'versionID': 'production'
-        },
-        body: JSON.stringify({
-          action: {
-            type: 'text',
-            payload: user_message,
+    try {
+      const response = await fetch(`https://general-runtime.voiceflow.com/state/user/${userId}/interact`,
+        {
+          method: 'POST',
+          headers: {
+            'Authorization': apiKey,
+            'Content-Type': 'application/json',
+            'versionID': 'production'
           },
-          config: {
-            stripSSML: true,
-            stopAll: true,
-            excludeTypes: ["block", "debug", "flow"]
-          },
-        }),
-      });
+          body: JSON.stringify({
+            action: {
+              type: 'text',
+              payload: user_message,
+            },
+            config: {
+              stripSSML: true,
+              stopAll: true,
+              excludeTypes: ["block", "debug", "flow"]
+            },
+          }),
+        });
 
-    if (!response.ok) {
-        const errorBody = await response.text();
-        console.error(`Voiceflow API error (${response.status}): ${errorBody}`);
-        throw new Error(`Voiceflow API request failed with status ${response.status}`);
-    }
+      if (!response.ok) {
+          const errorBody = await response.text();
+          console.error(`Voiceflow API error (${response.status}): ${errorBody}`);
+          throw new Error(`Voiceflow API request failed with status ${response.status}`);
+      }
+        
+      const data = await response.json();
       
-    const data = await response.json();
-    
-    return {
-      response: data,
-      session_id: userId,
-    };
+      return {
+        response: data,
+        session_id: userId,
+      };
+    } catch (error) {
+        console.error("Failed to connect to Voiceflow API:", error);
+        // Return a structured error response that the frontend can handle gracefully.
+        return {
+            response: [
+                {
+                    type: "text",
+                    payload: {
+                        message: "Al momento non riesco a raggiungere l'assistente. Per favore, riprova tra qualche istante.",
+                    },
+                },
+            ],
+            session_id: userId,
+        };
+    }
   }
 );
