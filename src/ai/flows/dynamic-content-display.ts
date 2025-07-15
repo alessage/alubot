@@ -3,6 +3,7 @@
 /**
  * @fileOverview Flow for formatting content based on instructions from Voiceflow.
  * This flow does NOT decide what to show, it only formats the output.
+ * It can now also generate content for the main page when in "Agent Mode".
  *
  * - `displayContent`: Function to generate formatted HTML and chat responses.
  * - `DisplayContentInput`: Input type for the `displayContent` function.
@@ -17,19 +18,20 @@ const DisplayContentInputSchema = z.object({
   userInput: z.string().describe('The original user input.'),
   voiceflowText: z.string().describe("The raw text response from Voiceflow."),
   voiceflowButtons: z.array(z.object({text: z.string(), payload: z.any()})).optional().describe("Buttons provided by Voiceflow."),
-  displayInstruction: z.any().describe("A JSON object from Voiceflow with instructions on what to display (e.g., {type: 'image', url: '...'})."),
+  displayInstruction: z.any().describe("A JSON object from Voiceflow with instructions on what to display in the chat panel (e.g., {type: 'image', url: '...'})."),
   shouldCaptureLead: z.boolean().optional().describe("A flag from Voiceflow indicating if lead capture should be triggered."),
 });
 export type DisplayContentInput = z.infer<typeof DisplayContentInputSchema>;
 
-// The output schema remains the same, as it defines the final rendered content.
+// The output schema is updated to include content for the main page.
 const DisplayContentOutputSchema = z.object({
-  contentType: z.enum(['text', 'image', 'video', 'slide', 'html']).describe('The type of content to display in the main panel.'),
-  contentUrl: z.string().optional().describe('The URL of the image or video content.'),
-  contentText: z.string().optional().describe('The HTML content for the main panel or a caption for an image.'),
-  slideNumber: z.number().optional().describe('The slide number to advance to.'),
+  contentType: z.enum(['text', 'image', 'video', 'slide', 'html']).describe('The type of content to display in the chat panel.'),
+  contentUrl: z.string().optional().describe('The URL of the image or video content for the chat panel.'),
+  contentText: z.string().optional().describe('The HTML content for the chat panel or a caption for an image.'),
+  slideNumber: z.number().optional().describe('The slide number to advance to in the chat panel.'),
   shouldCaptureLead: z.boolean().optional().describe('Whether the chatbot should capture lead information.'),
   chatResponse: z.string().describe('The final, formatted text response for the chat bubble (in ITALIAN).'),
+  mainPageContent: z.string().optional().describe('Full HTML content to be displayed on the main page, outside the chat interface. Use this for rich, interactive content like comparison tables or embedded videos when the user asks for it.'),
 });
 export type DisplayContentOutput = z.infer<typeof DisplayContentOutputSchema>;
 
@@ -37,8 +39,7 @@ export async function displayContent(input: DisplayContentInput): Promise<Displa
   return displayContentFlow(input);
 }
 
-// The prompt is now much simpler. It doesn't analyze user input for intent.
-// It just formats the data it's given from Voiceflow.
+// The prompt is updated to handle "Agent Mode" capabilities.
 const displayContentPrompt = ai.definePrompt({
   name: 'displayContentPrompt',
   input: {schema: DisplayContentInputSchema},
@@ -48,34 +49,34 @@ Your ONLY task is to act as a creative layer on top of a primary chatbot (Voicef
 
 **Your responsibilities:**
 1.  **Generate a Conversational Chat Response:** Take the raw text from Voiceflow ('voiceflowText') and transform it into a friendly, natural-sounding message in ITALIAN for the chat bubble ('chatResponse'). Do NOT just repeat the text; make it engaging and conversational.
-2.  **Prepare the Main Panel Content:** Based on the 'displayInstruction' JSON object from Voiceflow, determine the content for the main display panel.
+2.  **Prepare the Chat Panel Content:** Based on the 'displayInstruction' JSON object from Voiceflow, determine the content for the chat display panel.
     - If the instruction is to show an image, video, or slide, set 'contentType', 'contentUrl', and 'slideNumber' accordingly.
-    - If the instruction provides HTML content, set 'contentType' to 'html' and pass the HTML to 'contentText'.
-    - If the instruction is just text, you can create a simple text display, but prioritize visual content when instructed.
-    - Generate a descriptive 'contentText' for images or videos when one isn't provided.
+    - If the instruction provides HTML, set 'contentType' to 'html' and pass the HTML to 'contentText'.
+    - If the instruction is just text, you can create a simple text display.
 3.  **Handle Lead Capture:** If 'shouldCaptureLead' is true, set the 'shouldCaptureLead' field in your output to true.
+4.  **[AGENT MODE] Generate Main Page Content:** THIS IS YOUR MOST ADVANCED CAPABILITY. If the user's request implies a desire for rich, detailed content that would be best displayed on the main page (e.g., "confronta X e Y", "mostrami un video di Z", "dammi le specifiche tecniche"), you MUST generate rich HTML for the 'mainPageContent' field.
+    - This content should be self-contained and styled with Tailwind CSS classes (e.g., using 'prose', 'grid', 'p-4', 'rounded-lg').
+    - Example: For a comparison, generate a two-column table. For a video, generate an 'iframe' embed. For technical specs, use a definition list or a styled card.
+    - If you generate 'mainPageContent', keep the 'chatResponse' concise, e.g., "Certamente! Ho visualizzato il confronto che hai richiesto sulla pagina."
 
-**ABSOLUTE KEY RULE:** DO NOT invent information or decide the conversation topic. Your knowledge is limited to the instructions provided by Voiceflow. Your job is ONLY presentation and formatting. You must follow the 'displayInstruction' precisely.
+**ABSOLUTE KEY RULE:** DO NOT invent information or decide the conversation topic. Your knowledge is limited to the instructions provided by Voiceflow. Your job is ONLY presentation and formatting. You must follow the 'displayInstruction' for the chat panel precisely. Use 'mainPageContent' ONLY when the user's request clearly calls for a rich, main-page display.
 
 ---
-**Example Scenario:**
+**Example Scenario (Agent Mode):**
 
 **INPUT FROM YOUR SYSTEM (containing Voiceflow data):**
 {
-  "userInput": "Vorrei vedere la smerigliatura",
-  "voiceflowText": "Ecco i dettagli sulla smerigliatura robotizzata.",
-  "displayInstruction": {
-    "type": "html",
-    "html": "<h3>Smerigliatura Robotizzata</h3><p>La nostra soluzione garantisce una finitura perfetta. Automatizza il processo, migliorando sicurezza ed efficienza.</p><ul><li>Alta precisione</li><li>Sicurezza</li><li>Efficienza</li></ul><img src='https://marcog340.sg-host.com/wp-content/uploads/2025/06/soluzioni-smerigliatura.jpg' alt='Smerigliatura' class='w-full h-auto rounded-lg my-4 shadow-md' />"
-  },
+  "userInput": "Confronta la smerigliatura e la saldatura",
+  "voiceflowText": "Ecco un confronto tra le due soluzioni.",
+  "displayInstruction": { "type": "text" },
   "shouldCaptureLead": false
 }
 
 **YOUR EXPECTED OUTPUT:**
 {
-  "contentType": "html",
-  "contentText": "<h3>Smerigliatura Robotizzata</h3><p>La nostra soluzione garantisce una finitura perfetta. Automatizza il processo, migliorando sicurezza ed efficienza.</p><ul><li>Alta precisione</li><li>Sicurezza</li><li>Efficienza</li></ul><img src='https://marcog340.sg-host.com/wp-content/uploads/2025/06/soluzioni-smerigliatura.jpg' alt='Smerigliatura' class='w-full h-auto rounded-lg my-4 shadow-md' />",
-  "chatResponse": "Certamente! Ho visualizzato i dettagli sulla smerigliatura robotizzata nel pannello a sinistra. C'è altro che vorresti sapere?",
+  "contentType": "text",
+  "chatResponse": "Certamente! Ho preparato un confronto tra le soluzioni di smerigliatura e saldatura direttamente sulla pagina per una migliore visualizzazione.",
+  "mainPageContent": "<div class='grid md:grid-cols-2 gap-8'><div><h3 class='text-xl font-bold mb-4'>Smerigliatura Robotizzata</h3><p>La nostra soluzione garantisce una finitura perfetta...</p><img src='https://marcog340.sg-host.com/wp-content/uploads/2025/06/soluzioni-smerigliatura.jpg' alt='Smerigliatura' class='w-full h-auto rounded-lg mt-4 shadow-md' /></div><div><h3 class='text-xl font-bold mb-4'>Saldatura Robotizzata</h3><p>Aumenta la produttività e la sicurezza con i nostri sistemi di saldatura...</p><img src='https://marcog340.sg-host.com/wp-content/uploads/2025/06/soluzioni-saldatura.jpg' alt='Saldatura' class='w-full h-auto rounded-lg mt-4 shadow-md' /></div></div>",
   "shouldCaptureLead": false
 }
 ---

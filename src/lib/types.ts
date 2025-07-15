@@ -29,4 +29,5 @@ export type DisplayContentOutput = {
   slideNumber?: number;
   shouldCaptureLead?: boolean;
   chatResponse: string; // La risposta testuale da mostrare nella chat
+  mainPageContent?: string; // Contenuto opzionale per la pagina principale (Agent Mode)
 };

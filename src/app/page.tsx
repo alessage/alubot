@@ -1,26 +1,26 @@
 'use client'
-import { useState } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardTitle } from '@/components/ui/card';
-import { CheckCircle, ArrowRight, Wrench, BrainCircuit, Settings, PanelRight, History } from 'lucide-react';
+import { CheckCircle, ArrowRight, Wrench, BrainCircuit, Settings, PanelRight, History, Bot } from 'lucide-react';
 import { Configurator } from "@/components/configurator";
 import Image from 'next/image';
 import {
   Sheet,
   SheetContent,
-  SheetDescription,
-  SheetTitle,
 } from "@/components/ui/sheet"
 import {
   Dialog,
   DialogContent,
   DialogDescription,
-  DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { getResponse } from '@/app/actions';
+import type { Message, DisplayContentOutput } from '@/lib/types';
+import { usePersistentChat } from '@/hooks/use-persistent-chat';
 
 
 const advantages = [
@@ -48,21 +48,87 @@ const solutions = {
   ],
 };
 
+const DEFAULT_CONTENT: DisplayContentOutput = {
+    contentType: 'text',
+    chatResponse: 'Benvenuto! Come posso aiutarti oggi?',
+};
+
+const genId = () => Date.now().toString(36) + Math.random().toString(36).substring(2);
+
 type ChatViewMode = 'modal' | 'sheet';
 
 export default function Home() {
   const [isChatOpen, setIsChatOpen] = useState(false);
   const [initialMessage, setInitialMessage] = useState<string | null>(null);
+  
+  // State for user-selectable options
   const [chatViewMode, setChatViewMode] = useState<ChatViewMode>('modal');
   const [isPersistenceEnabled, setIsPersistenceEnabled] = useState(false);
+  const [isAgentModeEnabled, setIsAgentModeEnabled] = useState(false);
+  
+  // State lifted up from Configurator
+  const [isBotTyping, setIsBotTyping] = useState(false);
+  const [dynamicContent, setDynamicContent] = useState<DisplayContentOutput>(DEFAULT_CONTENT);
+  
+  // Use the persistent chat hook
+  const { messages, sessionId, setMessages } = usePersistentChat(isPersistenceEnabled);
 
-  // This key forces a re-mount of the configurator when persistence changes, clearing the state.
-  const configuratorKey = isPersistenceEnabled ? 'persistent' : 'volatile';
+  const configuratorKey = `${isPersistenceEnabled}-${isAgentModeEnabled}`;
 
   const openChat = (message: string | null) => {
     setInitialMessage(message);
     setIsChatOpen(true);
   };
+  
+  const handleSendMessage = useCallback(async (text: string, isHidden: boolean = false) => {
+    if (!text.trim()) return;
+
+    const userMessage: Message = { id: genId(), sender: 'user', text, isHidden };
+    setMessages(prev => [...prev, userMessage]);
+    setIsBotTyping(true);
+
+    try {
+      const { content, botResponseText, buttons } = await getResponse(sessionId, text);
+      
+      const botMessage: Message = {
+        id: genId(),
+        sender: 'bot',
+        text: botResponseText,
+        buttons: buttons,
+        shouldCaptureLead: content.shouldCaptureLead,
+      };
+      setMessages(prev => [...prev, botMessage]);
+      setDynamicContent(content);
+    } catch (error) {
+      console.error("Impossibile ottenere una risposta:", error);
+      const errorMessage: Message = {
+        id: genId(),
+        sender: 'bot',
+        text: 'Spiacenti, ho riscontrato un errore. Riprova.',
+      };
+      setMessages(prev => [...prev, errorMessage]);
+    } finally {
+      setIsBotTyping(false);
+    }
+  }, [sessionId, setMessages]);
+
+
+  useEffect(() => {
+    const startConversation = () => {
+        if (isChatOpen) {
+          if (initialMessage) {
+              handleSendMessage(initialMessage, true);
+              setInitialMessage(null); 
+          } 
+          else if (messages.length === 0) {
+              handleSendMessage('start_conversation', true);
+          }
+        }
+    };
+    startConversation();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isChatOpen, initialMessage, messages.length]);
+
 
   const handleSolutionClick = (solutionTitle: string) => {
     openChat(`Vorrei maggiori informazioni sulla soluzione: ${solutionTitle}`);
@@ -73,7 +139,7 @@ export default function Home() {
   }
   
   const handleConfiguratorClick = () => {
-    openChat(null); // No initial message to trigger the welcome flow
+    openChat(null);
   }
 
   const handleAdvantageClick = (advantageTitle: string) => {
@@ -90,23 +156,24 @@ export default function Home() {
     }
   };
 
+  const showMainPageDynamicContent = isAgentModeEnabled && dynamicContent.mainPageContent;
+
   return (
     <main className="bg-white">
-      {/* Settings Popover */}
-      <div className="fixed bottom-4 right-4 z-50">
+      <div className="fixed bottom-4 right-4 z-[60]">
           <Popover>
               <PopoverTrigger asChild>
                   <Button size="lg" className="rounded-full shadow-lg">
                       <Settings className="mr-2" />
-                      Opzioni
+                      Opzioni Assistente
                   </Button>
               </PopoverTrigger>
               <PopoverContent className="w-80" align="end">
                   <div className="grid gap-4">
                       <div className="space-y-2">
-                          <h4 className="font-medium leading-none">Impostazioni Assistente</h4>
+                          <h4 className="font-medium leading-none">Impostazioni</h4>
                           <p className="text-sm text-muted-foreground">
-                              Personalizza la tua esperienza con l'assistente.
+                              Personalizza la tua esperienza.
                           </p>
                       </div>
                       <div className="grid gap-2">
@@ -130,13 +197,22 @@ export default function Home() {
                                   onCheckedChange={setIsPersistenceEnabled}
                               />
                           </div>
+                          <div className="flex items-center justify-between">
+                               <Label htmlFor="agent-mode-switch" className="flex items-center gap-2">
+                                <Bot size={16} /> Agente Interattivo
+                              </Label>
+                              <Switch
+                                  id="agent-mode-switch"
+                                  checked={isAgentModeEnabled}
+                                  onCheckedChange={setIsAgentModeEnabled}
+                              />
+                          </div>
                       </div>
                   </div>
               </PopoverContent>
           </Popover>
       </div>
 
-      {/* Hero Section */}
       <section className="text-center py-20 bg-gray-50">
         <div className="container mx-auto px-4">
           <h1 className="text-4xl md:text-5xl font-bold font-headline text-gray-800">Le soluzioni Alumotion</h1>
@@ -154,7 +230,8 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Advantages Section */}
+      {showMainPageDynamicContent && <MainPageDynamicContent content={dynamicContent.mainPageContent!} />}
+
       <section className="py-20">
         <div className="container mx-auto px-4">
           <h2 className="text-3xl font-bold font-headline text-center text-gray-800 mb-12">I vantaggi delle soluzioni Alumotion</h2>
@@ -178,7 +255,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Solutions Sections */}
       <section className="py-20 bg-gray-50">
         <div className="container mx-auto px-4">
           <SolutionCategory title="Plug & Play" solutions={solutions.plugAndPlay} onSolutionClick={handleSolutionClick} />
@@ -188,7 +264,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Final CTA */}
       <section className="py-20">
         <div className="container mx-auto px-4 text-center">
           <h2 className="text-3xl font-bold font-headline text-gray-800">Hai bisogno di una soluzione differente?</h2>
@@ -212,7 +287,13 @@ export default function Home() {
            <DialogDescription className="sr-only">
              Un pannello per interagire con un assistente chatbot per configurare soluzioni di automazione industriale.
            </DialogDescription>
-           <Configurator key={configuratorKey} initialMessage={initialMessage} isPersistenceEnabled={isPersistenceEnabled} />
+           <Configurator 
+              key={configuratorKey}
+              messages={messages}
+              onSendMessage={handleSendMessage}
+              isBotTyping={isBotTyping}
+              displayContent={dynamicContent}
+            />
         </ChatContent>
       </ChatContainer>
 
@@ -252,4 +333,18 @@ function SolutionCategory({ title, solutions, onSolutionClick }: SolutionCategor
       </div>
     </div>
   );
+}
+
+function MainPageDynamicContent({ content }: { content: string }) {
+  return (
+    <section className="py-10 bg-gray-100 animate-fade-in">
+        <div className="container mx-auto px-4">
+             <Card className="shadow-xl rounded-2xl border-border/50">
+                <CardContent className="p-8">
+                   <div className="prose prose-lg max-w-none" dangerouslySetInnerHTML={{ __html: content }} />
+                </CardContent>
+            </Card>
+        </div>
+    </section>
+  )
 }
