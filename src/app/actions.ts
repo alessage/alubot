@@ -12,9 +12,6 @@ type VoiceflowResponse = {
   content: DisplayContentOutput;
 };
 
-// This function now orchestrates the flow:
-// 1. Get raw response and instructions from Voiceflow.
-// 2. Pass those instructions to Genkit (displayContent) to format the final output.
 export async function getResponse(
   sessionId: string,
   message: string
@@ -23,20 +20,9 @@ export async function getResponse(
   console.log("Session ID:", sessionId);
 
   try {
-    const voiceflowApiKey = process.env.VOICEFLOW_API_KEY;
-    const voiceflowProjectId = process.env.VOICEFLOW_PROJECT_ID;
-
-    if (!voiceflowApiKey || !voiceflowProjectId || voiceflowApiKey.includes('INSERISCI') || voiceflowProjectId.includes('INSERISCI')) {
-      console.error("Voiceflow API Key or Project ID are not configured in next.config.ts");
-      throw new Error("Voiceflow credentials not configured.");
-    }
-
-    // Pass credentials explicitly to the Genkit flow
     const voiceflowResult = await voiceflowIntegration({
       user_message: message,
       session_id: sessionId,
-      apiKey: voiceflowApiKey,
-      projectId: voiceflowProjectId,
     });
 
     console.log("Voiceflow API Response:", JSON.stringify(voiceflowResult.response, null, 2));
@@ -44,12 +30,10 @@ export async function getResponse(
     const trace = voiceflowResult.response;
     let buttons: ChoiceButton[] = [];
     let textResponse = '';
-    let displayInstruction: any = { type: 'text' }; // Default to text
+    let displayInstruction: any = { type: 'text' }; 
     let shouldCaptureLead = false;
 
-
     if (Array.isArray(trace)) {
-      // Extract text, choices, and display instructions from the Voiceflow trace
       for (const t of trace) {
         if (t.type === 'text' && t.payload?.message) {
           textResponse += t.payload.message + '\n';
@@ -60,7 +44,6 @@ export async function getResponse(
             payload: btn.request.payload,
           }));
         }
-        // Look for a custom code payload or a variable with display instructions
         if ((t.type === 'code' && t.payload?.display) || (t.payload?.variables?.display)) {
             try {
                 const displayVar = t.payload.display || t.payload.variables.display;
@@ -71,14 +54,10 @@ export async function getResponse(
                 }
             } catch (e) {
                 console.error("Failed to parse display instruction from Voiceflow:", e);
-                // Keep default display instruction
             }
         }
         if (t.type === 'stream' && t.payload?.src) {
-           // Handle potential stream data if needed in the future
         }
-
-        // Check for lead capture flag from Voiceflow
         if(t.payload?.variables?.shouldCaptureLead === true) {
           shouldCaptureLead = true;
         }
@@ -87,7 +66,6 @@ export async function getResponse(
     
     textResponse = textResponse.trim();
 
-    // Now, call Genkit ONLY to format the output based on Voiceflow's instructions
     const contentResult = await displayContent({
       voiceflowText: textResponse,
       voiceflowButtons: buttons,
@@ -96,7 +74,6 @@ export async function getResponse(
       shouldCaptureLead: shouldCaptureLead
     });
 
-    // The final bot response text comes from Genkit's formatted output
     const botResponseText = contentResult.chatResponse;
 
     return {
@@ -131,6 +108,5 @@ export async function submitLead(data: z.infer<typeof leadSchema>) {
   }
 
   console.log("Lead Submitted:", parsed.data);
-  // In a real application, you would send this data to a CRM, database, or API endpoint.
   return { success: true };
 }
