@@ -11,10 +11,10 @@ import type { DisplayContentOutput } from '@/ai/flows/dynamic-content-display';
 const genId = () => Date.now().toString(36) + Math.random().toString(36).substring(2);
 
 const ALL_SOLUTIONS: Slide[] = [
-  { image: 'https://marcog340.sg-host.com/wp-content/uploads/2024/02/robotica-e-movimentazione.webp', title: 'Robotica e Movimentazione', description: 'Soluzioni avanzate per la movimentazione e l\'assemblaggio dei materiali.', hint: 'robotics handling' },
-  { image: 'https://marcog340.sg-host.com/wp-content/uploads/2024/02/sistemi-lineari.webp', title: 'Sistemi di Movimentazione Lineare', description: 'Precisione e velocità con i nostri attuatori e guide lineari.', hint: 'linear motion' },
-  { image: 'https://marcog340.sg-host.com/wp-content/uploads/2024/02/sistemi-di-trasporto.webp', title: 'Sistemi di Trasporto', description: 'Trasporto flessibile ed efficiente per qualsiasi linea di produzione.', hint: 'conveyor systems' },
-  { image: 'https://marcog340.sg-host.com/wp-content/uploads/2024/02/protezioni-antinfortunistiche.webp', title: 'Protezioni per Macchinari', description: 'Soluzioni di sicurezza per proteggere il personale e le attrezzature.', hint: 'machine guarding' },
+  { image: 'https://marcog340.sg-host.com/wp-content/uploads/2025/06/soluzioni-robotica.jpg', title: 'Robotica e Movimentazione', description: 'Soluzioni avanzate per la movimentazione e l\'assemblaggio dei materiali.', hint: 'robotics handling' },
+  { image: 'https://marcog340.sg-host.com/wp-content/uploads/2025/06/soluzioni-movimentazione-lineare.jpg', title: 'Sistemi di Movimentazione Lineare', description: 'Precisione e velocità con i nostri attuatori e guide lineari.', hint: 'linear motion' },
+  { image: 'https://marcog340.sg-host.com/wp-content/uploads/2025/06/soluzioni-sistemi-trasporto.jpg', title: 'Sistemi di Trasporto', description: 'Trasporto flessibile ed efficiente per qualsiasi linea di produzione.', hint: 'conveyor systems' },
+  { image: 'https://marcog340.sg-host.com/wp-content/uploads/2025/06/soluzioni-protezioni.jpg', title: 'Protezioni per Macchinari', description: 'Soluzioni di sicurezza per proteggere il personale e le attrezzature.', hint: 'machine guarding' },
 ];
 
 interface ConfiguratorProps {

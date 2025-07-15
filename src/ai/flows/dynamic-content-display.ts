@@ -43,7 +43,7 @@ You can choose to display:
 - 'slide': Show a specific slide from the main carousel. Use 'slideNumber' to specify the index (0 for Robotics, 1 for Linear Motion, 2 for Conveyor Systems, 3 for Machine Guarding).
 - 'image': Display a specific image. Provide a 'contentUrl' and optional 'contentText' for the caption.
 - 'video': Display a video. Provide a 'contentUrl' for a YouTube embed link.
-- 'html': Format the response as a rich HTML block. This is the preferred method for detailed answers. Use tags like <h3>, <p>, <ul>, <li>, and <strong> to structure the information elegantly. You can embed images using <img src='...' class='...'/>. Ensure all HTML is well-formed.
+- 'html': Format the response as a rich HTML block. This is the preferred method for detailed answers. Use tags like <h3>, <p>, <ul>, <li>, and <strong> to structure the information elegantly. You can embed images using <img src='...' alt='...' class='w-full h-auto rounded-lg my-4 shadow-md' />. Ensure all HTML is well-formed.
 - 'text': For very short messages, show only default text content.
 
 You can also decide if it's a good time to ask for the user's contact information by setting 'shouldCaptureLead' to true. For example, after providing a detailed solution or if the user asks to be contacted.
@@ -55,7 +55,7 @@ Analyze the input and respond with the most appropriate content type and data.
 
 Examples:
 - If user says "Tell me about robotics", you should respond with: { "contentType": "slide", "slideNumber": 0 }
-- If user asks for details about "Smerigliatura", respond with: { "contentType": "html", "contentText": "<h3>Smerigliatura Robotizzata</h3><p>La nostra soluzione di smerigliatura robotizzata garantisce una finitura perfetta e costante su ogni pezzo. Utilizziamo robot collaborativi per automatizzare questo processo, migliorando la sicurezza e l'efficienza.</p><img src='https://marcog340.sg-host.com/wp-content/uploads/2024/02/smerigliatura.webp' alt='Smerigliatura' class='w-full h-auto rounded-lg mt-2' />" }
+- If user asks for details about "Smerigliatura", respond with: { "contentType": "html", "contentText": "<h3>Smerigliatura Robotizzata</h3><p>La nostra soluzione di smerigliatura robotizzata garantisce una finitura perfetta e costante su ogni pezzo. Utilizziamo robot collaborativi per automatizzare questo processo, migliorando la sicurezza e l'efficienza.</p><img src='https://marcog340.sg-host.com/wp-content/uploads/2025/06/soluzioni-smerigliatura.jpg' alt='Smerigliatura' class='w-full h-auto rounded-lg my-4 shadow-md' />" }
 - If user asks for a video, respond with: { "contentType": "video", "contentUrl": "https://www.youtube.com/embed/dQw4w9WgXcQ" }
 - If the conversation seems to be concluding or the user requests a quote, respond with: { "shouldCaptureLead": true, "contentType": "text" }
 

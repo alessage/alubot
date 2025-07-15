@@ -24,17 +24,17 @@ const advantages = [
 
 const solutions = {
   plugAndPlay: [
-    { title: 'Smerigliatura', image: 'https://marcog340.sg-host.com/wp-content/uploads/2024/02/smerigliatura.webp', hint: 'grinding robot' },
-    { title: 'Saldatura', image: 'https://marcog340.sg-host.com/wp-content/uploads/2024/02/saldatura.webp', hint: 'welding robot' },
-    { title: 'Avvitatura', image: 'https://marcog340.sg-host.com/wp-content/uploads/2024/02/avvitatura.webp', hint: 'screwing robot' },
+    { title: 'Smerigliatura', image: 'https://marcog340.sg-host.com/wp-content/uploads/2025/06/soluzioni-smerigliatura.jpg', hint: 'grinding robot' },
+    { title: 'Saldatura', image: 'https://marcog340.sg-host.com/wp-content/uploads/2025/06/soluzioni-saldatura.jpg', hint: 'welding robot' },
+    { title: 'Avvitatura', image: 'https://marcog340.sg-host.com/wp-content/uploads/2025/06/soluzioni-avvitatura.jpg', hint: 'screwing robot' },
   ],
   nonPlugAndPlay: [
-    { title: 'Asservimento Macchine', image: 'https://marcog340.sg-host.com/wp-content/uploads/2024/02/asservimento-macchine-1.webp', hint: 'machine tending' },
-    { title: 'Controllo Qualità', image: 'https://marcog340.sg-host.com/wp-content/uploads/2024/02/controllo-qualita-1.webp', hint: 'quality control robot' },
-    { title: 'Packaging e Pallettizzazione', image: 'https://marcog340.sg-host.com/wp-content/uploads/2024/02/packaging-e-pallettizzazione-1.webp', hint: 'packaging robot' },
-    { title: 'Assemblaggio', image: 'https://marcog340.sg-host.com/wp-content/uploads/2024/02/assemblaggio-1.webp', hint: 'assembly robot' },
-    { title: 'Incollaggio e Fissaggio', image: 'https://marcog340.sg-host.com/wp-content/uploads/2024/02/incollaggio-e-fissaggio-1.webp', hint: 'gluing robot' },
-    { title: 'Pick & Place', image: 'https://marcog340.sg-host.com/wp-content/uploads/2024/02/pick-place-1.webp', hint: 'pick place robot' },
+    { title: 'Asservimento Macchine', image: 'https://marcog340.sg-host.com/wp-content/uploads/2025/06/soluzioni-asservimento.jpg', hint: 'machine tending' },
+    { title: 'Controllo Qualità', image: 'https://marcog340.sg-host.com/wp-content/uploads/2025/06/soluzioni-controllo-qualita.jpg', hint: 'quality control robot' },
+    { title: 'Packaging e Pallettizzazione', image: 'https://marcog340.sg-host.com/wp-content/uploads/2025/06/soluzioni-packaging.jpg', hint: 'packaging robot' },
+    { title: 'Assemblaggio', image: 'https://marcog340.sg-host.com/wp-content/uploads/2025/06/soluzioni-assemblaggio.jpg', hint: 'assembly robot' },
+    { title: 'Incollaggio e Fissaggio', image: 'https://marcog340.sg-host.com/wp-content/uploads/2025/06/soluzioni-incollaggio.jpg', hint: 'gluing robot' },
+    { title: 'Pick & Place', image: 'https://marcog340.sg-host.com/wp-content/uploads/2025/06/soluzioni-pick-place.jpg', hint: 'pick place robot' },
   ],
 };
 
