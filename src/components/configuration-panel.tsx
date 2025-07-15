@@ -3,9 +3,10 @@
 import type { DisplayContentOutput } from "@/ai/flows/dynamic-content-display";
 import type { Slide } from "@/lib/types";
 import Image from "next/image";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious, type CarouselApi } from "@/components/ui/carousel";
-import React, from "react";
+import React from "react";
+import { AlumotionLogo } from "../logo";
 
 interface ConfigurationPanelProps {
   content: DisplayContentOutput;
@@ -78,17 +79,28 @@ export function ConfigurationPanel({ content, slides }: ConfigurationPanelProps)
             </Card>
         );
       default:
-        // Default content is now the YouTube video
+        // Default content with text and video below
         return (
-           <Card className="h-full w-full flex flex-col justify-center items-center overflow-hidden shadow-2xl rounded-2xl border-2 border-primary/10 aspect-video">
-             <iframe
-               className="w-full h-full"
-               src="https://www.youtube.com/embed/KW-qlTdpHbE"
-               title="Video Alumotion di Benvenuto"
-               allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-               allowFullScreen
-             ></iframe>
-           </Card>
+           <Card className="h-full w-full overflow-y-auto shadow-2xl rounded-2xl border-2 border-primary/10">
+                <CardContent className="p-8">
+                    <AlumotionLogo className="h-12 w-auto mb-6" />
+                    <CardTitle className="font-headline text-2xl mb-2">Configuratore Conversazionale</CardTitle>
+                    <CardDescription className="text-base mb-6">
+                        Interagisci con il nostro assistente AI nel pannello di chat per scoprire e configurare la soluzione di automazione perfetta per le tue esigenze.
+                        <br/><br/>
+                        Il nostro assistente è pronto ad aiutarti!
+                    </CardDescription>
+                    <div className="aspect-video rounded-lg overflow-hidden border">
+                         <iframe
+                           className="w-full h-full"
+                           src="https://www.youtube.com/embed/KW-qlTdpHbE"
+                           title="Video Alumotion di Benvenuto"
+                           allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                           allowFullScreen
+                         ></iframe>
+                    </div>
+                </CardContent>
+            </Card>
         );
     }
   };
