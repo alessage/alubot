@@ -35,6 +35,7 @@ export function ChatMessage({ message, onButtonClick, isBotTyping }: ChatMessage
         speechSynthesis.cancel();
       }
     };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [message.text, isBot]);
 
   const handlePlayPause = () => {
@@ -73,19 +74,19 @@ export function ChatMessage({ message, onButtonClick, isBotTyping }: ChatMessage
   return (
     <div className={cn("flex items-end gap-3 animate-fade-in", isBot ? "justify-start" : "justify-end flex-row-reverse")}>
       <Avatar className="h-8 w-8 shrink-0">
-          <AvatarFallback className={cn(isBot ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground")}>
+          <AvatarFallback className={cn(isBot ? "bg-primary text-primary-foreground" : "bg-primary text-primary-foreground")}>
             {isBot ? <Bot size={20} /> : <User size={20} />}
           </AvatarFallback>
       </Avatar>
       <div className={cn(
         "max-w-md space-y-2 rounded-lg p-3 shadow-sm flex items-start gap-2",
-        isBot ? "bg-card text-card-foreground" : "bg-background text-foreground border"
+        isBot ? "bg-card text-card-foreground" : "bg-primary text-primary-foreground"
       )}>
         <div className="flex-1 space-y-4">
           {message.text && (
              <div className={cn(
                 "prose prose-sm prose-p:my-0 prose-ul:my-0 prose-li:my-0 max-w-none text-current",
-                 isBot ? "prose-strong:text-card-foreground" : "prose-strong:text-foreground"
+                 isBot ? "prose-strong:text-card-foreground" : "prose-strong:text-primary-foreground"
               )}>
                 <ReactMarkdown>{message.text}</ReactMarkdown>
              </div>
