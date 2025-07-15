@@ -48,10 +48,14 @@ export async function getResponse(
         if (item.type === 'setV2') {
            if (item.payload?.display) {
              try {
-                displayInstruction = JSON.parse(item.payload.display);
+                // Tentativo di parsing per validare il JSON
+                const parsedInstruction = JSON.parse(item.payload.display);
+                // Se il parsing ha successo, usiamo l'oggetto parsato
+                displayInstruction = parsedInstruction;
              } catch(e) {
-                console.error("Errore nel parsing di 'display'", e);
-                displayInstruction = { type: 'text' };
+                console.error("Errore nel parsing di 'display', verrà trattato come testo semplice:", item.payload.display, e);
+                // Fallback a un oggetto di testo se il JSON non è valido
+                displayInstruction = { type: 'text', text: item.payload.display };
              }
            }
            if (item.payload?.shouldCaptureLead === true) {
