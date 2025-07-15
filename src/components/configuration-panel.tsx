@@ -7,6 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious, type CarouselApi } from "@/components/ui/carousel";
 import React from "react";
 import { AlumotionLogo } from "@/components/logo";
+import { ConfigurationSummary } from "./configuration-summary";
 
 interface ConfigurationPanelProps {
   content: DisplayContentOutput;
@@ -107,18 +108,22 @@ export function ConfigurationPanel({ content, slides }: ConfigurationPanelProps)
     }
   }, [api, content])
   
-  const showDefaultContent = content.contentType === 'text' && !content.contextualContent;
+  const showDefaultContent = content.contentType === 'text' && !content.contextualContent && !content.configuration;
+  const showContextualArea = content.contextualContent || content.configuration;
 
   return (
-    <div className="w-full h-full flex flex-col items-center justify-center animate-fade-in bg-transparent">
+    <div className="w-full h-full flex flex-col items-center justify-center animate-fade-in bg-transparent gap-1">
       <div className="flex-1 min-h-0 w-full">
          {showDefaultContent ? <DefaultContent /> : <PrimaryContent content={content} slides={slides} setApi={setApi} />}
       </div>
-      {content.contextualContent && (
+      {showContextualArea && (
         <div className="flex-shrink-0 w-full border-t mt-1 pt-1 max-h-[450px] overflow-y-auto">
              <Card className="shadow-none border-border/50 bg-card">
-                <CardContent className="p-4">
-                  <div className="prose prose-sm max-w-none" dangerouslySetInnerHTML={{ __html: content.contextualContent }} />
+                <CardContent className="p-4 space-y-4">
+                  <ConfigurationSummary configuration={content.configuration} />
+                  {content.contextualContent && (
+                    <div className="prose prose-sm max-w-none" dangerouslySetInnerHTML={{ __html: content.contextualContent }} />
+                  )}
                 </CardContent>
             </Card>
         </div>

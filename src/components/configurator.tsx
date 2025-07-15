@@ -2,7 +2,6 @@
 
 import { ChatPanel } from '@/components/chat-panel';
 import { ConfigurationPanel } from '@/components/configuration-panel';
-import { ConfigurationSummary } from '@/components/configuration-summary';
 import type { Message, Slide, DisplayContentOutput } from '@/lib/types';
 
 const ALL_SOLUTIONS: Slide[] = [
@@ -30,7 +29,6 @@ export function Configurator({
     <div className="flex h-full w-full flex-col md:flex-row min-h-0 min-w-0">
       <div className="h-full w-full md:w-1/2 bg-background min-h-0 min-w-0 flex flex-col p-1 gap-1">
         <ConfigurationPanel content={displayContent} slides={ALL_SOLUTIONS} />
-        <ConfigurationSummary configuration={displayContent.configuration} />
       </div>
       <div className="h-full w-full md:w-1/2 bg-secondary/30 md:border-l border-border min-h-0 min-w-0">
         <ChatPanel
