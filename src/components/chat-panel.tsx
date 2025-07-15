@@ -1,12 +1,15 @@
 'use client';
+import 'regenerator-runtime/runtime';
 
-import dynamic from 'next/dynamic';
+import { useState, useRef, useEffect } from 'react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { SendHorizonal, Mic, MicOff } from 'lucide-react';
 import type { Message } from '@/lib/types';
-
-const ChatClient = dynamic(() => import('./chat-client').then(mod => mod.ChatClient), {
-  ssr: false,
-  loading: () => <ChatSkeleton />,
-});
+import { ChatMessage } from './chat-message';
+import { AlumotionLogo } from './logo';
+import SpeechRecognition, { useSpeechRecognition } from 'react-speech-recognition';
 
 interface ChatPanelProps {
   messages: Message[];
@@ -15,30 +18,93 @@ interface ChatPanelProps {
   initialInput?: string;
 }
 
-function ChatSkeleton() {
-    return (
-        <div className="flex flex-col h-full bg-secondary/30">
-            <header className="p-4 border-b border-border bg-card flex items-center justify-between shadow-sm">
-                <div className="h-8 w-36 bg-muted rounded"></div>
-                <div className="h-6 w-24 bg-muted rounded"></div>
-            </header>
-            <div className="flex-1 p-4 space-y-6">
-                <div className="flex items-end gap-3">
-                    <div className="h-8 w-8 rounded-full bg-muted"></div>
-                    <div className="h-10 w-48 bg-card rounded-lg"></div>
-                </div>
-            </div>
-            <div className="p-4 border-t border-border bg-card">
-                <div className="flex gap-2">
-                    <div className="h-10 flex-1 bg-muted rounded-md"></div>
-                    <div className="h-10 w-10 bg-muted rounded-md"></div>
-                    <div className="h-10 w-10 bg-muted rounded-md"></div>
-                </div>
-            </div>
-        </div>
-    );
-}
+export function ChatPanel({ messages, onSendMessage, isBotTyping, initialInput }: ChatPanelProps) {
+  const [input, setInput] = useState('');
+  const scrollViewportRef = useRef<HTMLDivElement>(null);
 
-export function ChatPanel(props: ChatPanelProps) {
-  return <ChatClient {...props} />;
+  const {
+    transcript,
+    listening,
+    resetTranscript,
+    browserSupportsSpeechRecognition
+  } = useSpeechRecognition();
+
+  useEffect(() => {
+    if (initialInput) {
+      setInput(initialInput);
+    }
+  }, [initialInput]);
+
+  useEffect(() => {
+    setInput(transcript);
+  }, [transcript]);
+
+  useEffect(() => {
+    setTimeout(() => {
+        if (scrollViewportRef.current) {
+            scrollViewportRef.current.scrollTo({ top: scrollViewportRef.current.scrollHeight, behavior: 'smooth' });
+        }
+    }, 100);
+  }, [messages, isBotTyping]);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (input.trim()) {
+      onSendMessage(input);
+      setInput('');
+      resetTranscript();
+    }
+  };
+  
+  const handleButtonClick = (payload: string) => {
+    onSendMessage(payload, true);
+  };
+
+  const toggleListening = () => {
+    if (listening) {
+      SpeechRecognition.stopListening();
+    } else {
+      resetTranscript();
+      SpeechRecognition.startListening({ continuous: true, language: 'it-IT' });
+    }
+  };
+
+  return (
+    <div className="flex flex-col h-full bg-secondary/30">
+      <header className="p-4 border-b border-border bg-card flex items-center justify-between shadow-sm flex-shrink-0">
+        <AlumotionLogo className="h-8 w-auto"/>
+        <h2 className="text-lg font-headline font-semibold text-right text-muted-foreground">Assistente</h2>
+      </header>
+      <div className="flex-1 min-h-0">
+        <ScrollArea className="h-full" viewportRef={scrollViewportRef}>
+            <div className="p-4 space-y-6">
+            {messages.map((msg) => (
+                !msg.isHidden && <ChatMessage key={msg.id} message={msg} onButtonClick={handleButtonClick} isBotTyping={isBotTyping} />
+            ))}
+            {isBotTyping && <ChatMessage message={{ id: 'typing', sender: 'bot', isLoading: true }} onButtonClick={() => {}} isBotTyping={isBotTyping} />}
+            </div>
+        </ScrollArea>
+      </div>
+      <div className="p-4 border-t border-border bg-card flex-shrink-0">
+        <form onSubmit={handleSubmit} className="flex gap-2">
+          <Input
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            placeholder="Chiedi sulle nostre soluzioni..."
+            className="flex-1 text-base"
+            disabled={isBotTyping}
+            aria-label="Chat input"
+          />
+          {browserSupportsSpeechRecognition && (
+            <Button type="button" size="icon" variant={listening ? "destructive" : "outline"} onClick={toggleListening} aria-label="Attiva microfono">
+              {listening ? <MicOff /> : <Mic />}
+            </Button>
+          )}
+          <Button type="submit" size="icon" aria-label="Invia messaggio" disabled={isBotTyping || !input.trim()}>
+            <SendHorizonal />
+          </Button>
+        </form>
+      </div>
+    </div>
+  );
 }
