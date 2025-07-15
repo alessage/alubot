@@ -14,6 +14,10 @@ export async function getResponse(
   context?: Record<string, any>
 ): Promise<{ sessionId: string; content: DisplayContentOutput, botResponseText: string }> {
 
+  console.log("Attempting to connect to Voiceflow...");
+  console.log("Session ID:", sessionId);
+  console.log("Using Project ID:", voiceflowProjectId ? 'Yes' : 'No');
+  
   if (!voiceflowApiKey || !voiceflowProjectId) {
     console.error('Voiceflow API key or Project ID is not set in environment variables.');
     // Return a mock response or error state
@@ -27,38 +31,55 @@ export async function getResponse(
     };
   }
 
-  const voiceflowResult = await voiceflowIntegration({
-    api_key: voiceflowApiKey,
-    project_id: voiceflowProjectId,
-    user_message: message,
-    session_id: sessionId,
-  });
+  try {
+    const voiceflowResult = await voiceflowIntegration({
+      api_key: voiceflowApiKey,
+      project_id: voiceflowProjectId,
+      user_message: message,
+      session_id: sessionId,
+    });
 
-  let botResponseText = 'An error occurred while processing your request.';
-  const trace = voiceflowResult.response as any[];
-  
-  if (Array.isArray(trace) && trace.length > 0) {
-    // Find the last text or speak trace
-    const reversedTrace = [...trace].reverse();
-    const textTrace = reversedTrace.find(t => t.type === 'text' || t.type === 'speak');
-    if (textTrace) {
-        botResponseText = textTrace.payload.message;
-    } else if (trace.some(t => t.type === 'end')) {
-        botResponseText = "Our conversation has ended. Feel free to start a new one!";
+    console.log("Voiceflow API Response:", JSON.stringify(voiceflowResult.response, null, 2));
+
+    let botResponseText = 'An error occurred while processing your request.';
+    const trace = voiceflowResult.response as any[];
+    
+    if (Array.isArray(trace) && trace.length > 0) {
+      // Find the last text or speak trace
+      const reversedTrace = [...trace].reverse();
+      const textTrace = reversedTrace.find(t => t.type === 'text' || t.type === 'speak');
+      if (textTrace) {
+          botResponseText = textTrace.payload.message;
+      } else if (trace.some(t => t.type === 'end')) {
+          botResponseText = "Our conversation has ended. Feel free to start a new one!";
+      }
+    } else {
+        console.warn("Received an empty or invalid trace from Voiceflow:", trace);
+        botResponseText = "I received an unexpected response. Could you please try again?";
     }
+
+    const contentResult = await displayContent({
+      userInput: message,
+      currentSolution,
+      context: { ...context, voiceflowTrace: voiceflowResult.response },
+    });
+
+    return {
+      sessionId: voiceflowResult.session_id,
+      content: contentResult,
+      botResponseText,
+    };
+  } catch (error) {
+    console.error("Error during Voiceflow API call:", error);
+    return {
+      sessionId,
+      botResponseText: "I'm having trouble connecting to my services. Please try again in a moment.",
+      content: {
+        contentType: 'text',
+        contentText: "I'm having trouble connecting to my services. Please try again in a moment.",
+      },
+    };
   }
-
-  const contentResult = await displayContent({
-    userInput: message,
-    currentSolution,
-    context: { ...context, voiceflowTrace: voiceflowResult.response },
-  });
-
-  return {
-    sessionId: voiceflowResult.session_id,
-    content: contentResult,
-    botResponseText,
-  };
 }
 
 const leadSchema = z.object({
