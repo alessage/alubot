@@ -66,14 +66,16 @@ export function ChatClient({ messages, onSendMessage, isBotTyping }: ChatPanelPr
         <AlumotionLogo className="h-8 w-auto"/>
         <h2 className="text-lg font-headline font-semibold text-right text-muted-foreground">Assistente</h2>
       </header>
-      <ScrollArea className="flex-1">
-        <div className="p-4 space-y-6" ref={scrollViewportRef}>
-          {messages.map((msg) => (
-             !msg.isHidden && <ChatMessage key={msg.id} message={msg} onButtonClick={handleButtonClick} isBotTyping={isBotTyping} />
-          ))}
-          {isBotTyping && <ChatMessage message={{ id: 'typing', sender: 'bot', isLoading: true }} onButtonClick={() => {}} isBotTyping={isBotTyping} />}
-        </div>
-      </ScrollArea>
+      <div className="flex-1 overflow-y-auto">
+        <ScrollArea className="h-full">
+            <div className="p-4 space-y-6" ref={scrollViewportRef}>
+            {messages.map((msg) => (
+                !msg.isHidden && <ChatMessage key={msg.id} message={msg} onButtonClick={handleButtonClick} isBotTyping={isBotTyping} />
+            ))}
+            {isBotTyping && <ChatMessage message={{ id: 'typing', sender: 'bot', isLoading: true }} onButtonClick={() => {}} isBotTyping={isBotTyping} />}
+            </div>
+        </ScrollArea>
+      </div>
       <div className="p-4 border-t border-border bg-card">
         <form onSubmit={handleSubmit} className="flex gap-2">
           <Input
