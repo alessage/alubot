@@ -5,9 +5,7 @@ import type { Slide } from "@/lib/types";
 import Image from "next/image";
 import { Card, CardContent } from "@/components/ui/card";
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious, type CarouselApi } from "@/components/ui/carousel";
-import React, { useEffect } from "react";
-import { AlumotionLogo } from "./logo";
-import { Bot } from "lucide-react";
+import React, from "react";
 
 interface ConfigurationPanelProps {
   content: DisplayContentOutput;
@@ -17,7 +15,7 @@ interface ConfigurationPanelProps {
 export function ConfigurationPanel({ content, slides }: ConfigurationPanelProps) {
   const [api, setApi] = React.useState<CarouselApi>()
  
-  useEffect(() => {
+  React.useEffect(() => {
     if (api && content.contentType === 'slide' && typeof content.slideNumber === 'number') {
       api.scrollTo(content.slideNumber, false)
     }
@@ -64,7 +62,7 @@ export function ConfigurationPanel({ content, slides }: ConfigurationPanelProps)
            <Card className="h-full w-full flex flex-col justify-center items-center overflow-hidden shadow-2xl rounded-2xl border-2 border-primary/10 aspect-video">
              <iframe
                className="w-full h-full"
-               src={content.contentUrl.includes('?') ? `${content.contentUrl}&autoplay=1` : `${content.contentUrl}?autoplay=1`}
+               src={content.contentUrl}
                title={content.contentText || "Video player di YouTube"}
                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                allowFullScreen
@@ -80,18 +78,17 @@ export function ConfigurationPanel({ content, slides }: ConfigurationPanelProps)
             </Card>
         );
       default:
+        // Default content is now the YouTube video
         return (
-           <Card className="h-full w-full flex flex-col justify-center items-center bg-card shadow-2xl rounded-2xl border-2 border-primary/10">
-              <CardContent className="text-center p-8">
-                <AlumotionLogo className="h-16 w-auto mx-auto" />
-                <h2 className="mt-6 text-3xl font-headline font-bold text-foreground">Configuratore Conversazionale</h2>
-                <p className="mt-2 text-muted-foreground max-w-md mx-auto">Interagisci con il nostro assistente AI nel pannello di chat per scoprire e configurare la soluzione di automazione perfetta per le tue esigenze.</p>
-                 <div className="mt-6 flex justify-center items-center gap-2 text-muted-foreground">
-                    <Bot className="h-5 w-5" />
-                    <span>Il nostro assistente è pronto ad aiutarti!</span>
-                 </div>
-              </CardContent>
-            </Card>
+           <Card className="h-full w-full flex flex-col justify-center items-center overflow-hidden shadow-2xl rounded-2xl border-2 border-primary/10 aspect-video">
+             <iframe
+               className="w-full h-full"
+               src="https://www.youtube.com/embed/KW-qlTdpHbE"
+               title="Video Alumotion di Benvenuto"
+               allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+               allowFullScreen
+             ></iframe>
+           </Card>
         );
     }
   };
