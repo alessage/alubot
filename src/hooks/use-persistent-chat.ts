@@ -70,5 +70,14 @@ export function usePersistentChat(enabled: boolean) {
     });
   }, [enabled]);
 
-  return { messages, setMessages: clearableSetMessages, sessionId };
+  const clearChat = useCallback(() => {
+    setMessages([]);
+    try {
+        sessionStorage.removeItem(CHAT_MESSAGES_KEY);
+    } catch (error) {
+        console.error("Failed to clear chat from sessionStorage:", error);
+    }
+  }, []);
+
+  return { messages, setMessages: clearableSetMessages, sessionId, clearChat };
 }

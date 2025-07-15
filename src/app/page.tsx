@@ -2,7 +2,7 @@
 import { useState, useCallback, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardTitle } from '@/components/ui/card';
-import { CheckCircle, ArrowRight, Wrench, BrainCircuit, Settings, PanelRight, History, Bot } from 'lucide-react';
+import { CheckCircle, ArrowRight, Wrench, BrainCircuit, Settings, PanelRight, History, Bot, Trash2 } from 'lucide-react';
 import { Configurator } from "@/components/configurator";
 import Image from 'next/image';
 import {
@@ -15,6 +15,17 @@ import {
   DialogDescription,
   DialogTitle,
 } from "@/components/ui/dialog"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -83,7 +94,7 @@ export default function Home() {
   const [dynamicContent, setDynamicContent] = useState<DisplayContentOutput>(DEFAULT_CONTENT);
   
   // Use the persistent chat hook
-  const { messages, sessionId, setMessages } = usePersistentChat(isPersistenceEnabled);
+  const { messages, sessionId, setMessages, clearChat } = usePersistentChat(isPersistenceEnabled);
 
   const configuratorKey = `${isPersistenceEnabled}-${isAgentModeEnabled}-${chatViewMode}-${sheetWidth}-${modalWidth}`;
 
@@ -181,6 +192,12 @@ export default function Home() {
   const handleAdvantageClick = (advantageTitle: string) => {
     openChat(`Potresti darmi più dettagli sul vantaggio "${advantageTitle}"?`);
   };
+  
+  const handleClearChat = () => {
+    clearChat();
+    // Also reset the dynamic content to the default welcome state
+    setDynamicContent(DEFAULT_CONTENT);
+  };
 
   const ChatContainer = chatViewMode === 'modal' ? Dialog : Sheet;
   const ChatContent = chatViewMode === 'modal' ? DialogContent : SheetContent;
@@ -197,6 +214,7 @@ export default function Home() {
   return (
     <main className="bg-white">
       <div className="fixed bottom-4 right-4 z-[60]">
+        <AlertDialog>
           <Popover>
               <PopoverTrigger asChild>
                   <Button size="lg" className="rounded-full shadow-lg">
@@ -288,15 +306,36 @@ export default function Home() {
                                   onCheckedChange={setIsAgentModeEnabled}
                               />
                           </div>
+                          <div className="pt-2">
+                            <AlertDialogTrigger asChild>
+                                <Button variant="destructive" className="w-full">
+                                    <Trash2 size={16} className="mr-2" />
+                                    Svuota Chat
+                                </Button>
+                            </AlertDialogTrigger>
+                          </div>
                       </div>
                   </div>
               </PopoverContent>
           </Popover>
+          <AlertDialogContent>
+              <AlertDialogHeader>
+                  <AlertDialogTitle>Sei sicuro?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    Questa azione cancellerà in modo permanente la cronologia della conversazione corrente. Non potrai annullare questa operazione.
+                  </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                  <AlertDialogCancel>Annulla</AlertDialogCancel>
+                  <AlertDialogAction onClick={handleClearChat}>Continua</AlertDialogAction>
+              </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </div>
 
       <section className="text-center py-20 bg-gray-50">
         <div className="container mx-auto px-4">
-          <h1 className="text-4xl md:text-5xl font-bold font-headline text-gray-800">Le soluzioni Alumotion</h1>
+          <h1 className="text-4xl md:text-5xl font-bold font-headline text-gray-800">Scopri le soluzioni Alumotion</h1>
           <p className="mt-4 max-w-2xl mx-auto text-lg text-gray-600">
             Kit completi di hardware e software già pronti per essere integrati, ma anche soluzioni personalizzate sulle tue specifiche esigenze.
           </p>
