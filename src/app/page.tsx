@@ -303,7 +303,7 @@ export default function Home() {
         <ChatContent 
             className={cn(
                 'p-0',
-                chatViewMode === 'modal' ? 'h-[90vh] max-w-7xl w-full' : `h-full ${sheetWidth}`
+                chatViewMode === 'modal' ? 'h-[90vh] max-w-7xl w-full' : cn('h-full', sheetWidth)
             )}
             side="right"
         >
