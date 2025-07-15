@@ -110,13 +110,13 @@ export function ConfigurationPanel({ content, slides }: ConfigurationPanelProps)
   const showDefaultContent = content.contentType === 'text' && !content.contextualContent;
 
   return (
-    <div className="w-full h-full flex flex-col items-center justify-center animate-fade-in bg-background p-1">
+    <div className="w-full h-full flex flex-col items-center justify-center animate-fade-in bg-transparent">
       <div className="flex-1 min-h-0 w-full">
          {showDefaultContent ? <DefaultContent /> : <PrimaryContent content={content} slides={slides} setApi={setApi} />}
       </div>
       {content.contextualContent && (
         <div className="flex-shrink-0 w-full border-t mt-1 pt-1 max-h-[450px] overflow-y-auto">
-             <Card className="shadow-none border-border/50">
+             <Card className="shadow-none border-border/50 bg-card">
                 <CardContent className="p-4">
                   <div className="prose prose-sm max-w-none" dangerouslySetInnerHTML={{ __html: content.contextualContent }} />
                 </CardContent>

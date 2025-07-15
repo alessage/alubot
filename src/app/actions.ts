@@ -27,7 +27,6 @@ export async function getResponse(
       session_id: sessionId,
     });
     
-    // Fallback in case of empty or undefined response from Voiceflow
     if (!voiceflowResult.response || voiceflowResult.response.length === 0) {
       console.error("Voiceflow returned an empty or undefined response.");
       const errorText = "Non ho ricevuto una risposta valida dall'assistente. Riprova.";
@@ -40,13 +39,15 @@ export async function getResponse(
       };
     }
 
+
     console.log('Risposta da Voiceflow:', JSON.stringify(voiceflowResult.response, null, 2));
 
     const trace = voiceflowResult.response;
     let textResponse = '';
     let buttons: ChoiceButton[] = [];
-    let displayInstruction: any = { type: 'text' }; 
+    let displayInstruction: any = null; 
     let shouldCaptureLead = false;
+    let configuration: Record<string, string> | undefined = undefined;
 
     if (Array.isArray(trace)) {
       for (const item of trace) {
@@ -79,6 +80,9 @@ export async function getResponse(
            if (item.payload?.shouldCaptureLead === true) {
              shouldCaptureLead = true;
            }
+           if (item.payload?.configuration && typeof item.payload.configuration === 'object') {
+             configuration = item.payload.configuration;
+           }
         }
       }
     }
@@ -90,33 +94,44 @@ export async function getResponse(
         textResponse = "Ho ricevuto la tua richiesta, ma non ho un testo da mostrare. Prova a chiedere altro.";
       }
     }
+    
+    // Fallback if no display instruction is received
+    if (!displayInstruction) {
+        displayInstruction = { type: 'text' };
+    }
 
-    // The source of the chat text is ALWAYS Voiceflow.
     const source: Message['source'] = 'voiceflow';
 
     const finalContent: DisplayContentOutput = {
       contentType: displayInstruction.type || 'text',
       contentUrl: displayInstruction.url,
       contentText: displayInstruction.html || displayInstruction.text,
-      slideNumber: typeof displayInstruction.slideNumber === 'number' ? displayInstruction.slideNumber : undefined,
+      slideNumber: typeof display.slideNumber === 'number' ? display.slideNumber : undefined,
       shouldCaptureLead: shouldCaptureLead,
       chatResponse: textResponse,
+      configuration: configuration,
     };
 
     if (isAgentMode) {
-        const genkitResult = await displayContent({
-            userInput: message,
-            voiceflowText: textResponse,
-            displayInstruction: displayInstruction,
-        });
-        
-        console.log('--- Contenuto da Genkit ---', genkitResult);
-        
-        if (genkitResult.mainPageContent) {
-            finalContent.mainPageContent = genkitResult.mainPageContent;
-        }
-        if (genkitResult.contextualContent) {
-            finalContent.contextualContent = genkitResult.contextualContent;
+        try {
+            const genkitResult = await displayContent({
+                userInput: message,
+                voiceflowText: textResponse,
+                displayInstruction: displayInstruction,
+            });
+            
+            console.log('--- Contenuto da Genkit ---', genkitResult);
+            
+            if (genkitResult) {
+                if (genkitResult.mainPageContent) {
+                    finalContent.mainPageContent = genkitResult.mainPageContent;
+                }
+                if (genkitResult.contextualContent) {
+                    finalContent.contextualContent = genkitResult.contextualContent;
+                }
+            }
+        } catch (genkitError) {
+            console.error("Errore nel flow di Genkit 'displayContent':", genkitError);
         }
     }
     
