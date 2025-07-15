@@ -133,24 +133,25 @@ export default function Home() {
 
 
   useEffect(() => {
-    const startConversation = async () => {
-      // Start conversation only when chat opens and there are no messages
-      if (isChatOpen && messages.length === 0) {
-        await handleSendMessage('start_conversation', true);
-      }
-    };
-    startConversation();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // Start conversation only when chat opens and there are no messages
+    if (isChatOpen && messages.length === 0) {
+      handleSendMessage('start_conversation', true);
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isChatOpen]);
 
 
   const handleSolutionClick = (solutionTitle: string) => {
-    if (!isChatOpen) setIsChatOpen(true);
+    if (!isChatOpen) {
+      setIsChatOpen(true);
+    }
     handleSendMessage(`Vorrei maggiori informazioni sulla soluzione: ${solutionTitle}`);
   };
   
   const handleSupportClick = () => {
-    if (!isChatOpen) setIsChatOpen(true);
+    if (!isChatOpen) {
+      setIsChatOpen(true);
+    }
     handleSendMessage('Ho bisogno di assistenza tecnica');
   }
   
@@ -161,7 +162,9 @@ export default function Home() {
   }
 
   const handleAdvantageClick = (advantageTitle: string) => {
-    if (!isChatOpen) setIsChatOpen(true);
+    if (!isChatOpen) {
+      setIsChatOpen(true);
+    }
     handleSendMessage(`Potresti darmi più dettagli sul vantaggio "${advantageTitle}"?`);
   };
   
@@ -169,6 +172,7 @@ export default function Home() {
     clearChat();
     // Also reset the dynamic content to the default welcome state
     setDynamicContent(DEFAULT_CONTENT);
+    handleSendMessage('start_conversation', true);
   };
 
   const ChatContainer = chatViewMode === 'modal' ? Dialog : Sheet;
@@ -277,7 +281,7 @@ export default function Home() {
                           </div>
                           <div className="pt-2">
                             <AlertDialogTrigger asChild>
-                                <Button variant="destructive" className="w-full">
+                                <Button variant="destructive" className="w-full rounded-full">
                                     <Trash2 size={16} className="mr-2" />
                                     Svuota Chat
                                 </Button>
@@ -309,10 +313,10 @@ export default function Home() {
             Kit completi di hardware e software già pronti per essere integrati, ma anche soluzioni personalizzate sulle tue specifiche esigenze.
           </p>
           <div className="mt-8 flex justify-center gap-4">
-            <Button size="lg" onClick={handleConfiguratorClick}>
+            <Button size="lg" onClick={handleConfiguratorClick} className="rounded-full">
               <BrainCircuit className="mr-2" /> Configura la tua Soluzione
             </Button>
-            <Button size="lg" variant="outline" onClick={handleSupportClick}>
+            <Button size="lg" variant="outline" onClick={handleSupportClick} className="rounded-full">
               <Wrench className="mr-2" /> Richiedi Supporto
             </Button>
           </div>
@@ -362,7 +366,7 @@ export default function Home() {
           <p className="mt-4 max-w-xl mx-auto text-lg text-gray-600">
             Scegli il nostro configuratore o parla con un nostro esperto per creare la soluzione su misura per te.
           </p>
-          <Button size="lg" className="mt-8" onClick={handleConfiguratorClick}>
+          <Button size="lg" className="mt-8 rounded-full" onClick={handleConfiguratorClick}>
             Vai al configuratore <ArrowRight className="ml-2" />
           </Button>
         </div>

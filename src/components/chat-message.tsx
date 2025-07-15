@@ -101,7 +101,7 @@ export function ChatMessage({ message, onButtonClick, isBotTyping }: ChatMessage
                     size="sm"
                     onClick={() => onButtonClick(button.payload)}
                     disabled={isBotTyping}
-                    className="bg-primary text-primary-foreground hover:bg-primary/90"
+                    className="bg-primary text-primary-foreground hover:bg-primary/90 rounded-full"
                   >
                     {button.text}
                   </Button>
