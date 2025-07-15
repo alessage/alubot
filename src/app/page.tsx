@@ -131,35 +131,27 @@ export default function Home() {
     }
   }, [sessionId, setMessages, isAgentModeEnabled]);
 
+  const handleContextualStart = useCallback((message: string) => {
+    if (!isChatOpen) {
+      setIsChatOpen(true);
+    }
+    handleSendMessage(message);
+  }, [isChatOpen, handleSendMessage]);
+
   const handleSolutionClick = (solutionTitle: string) => {
-    if (!isChatOpen) {
-      setIsChatOpen(true);
-    }
-    handleSendMessage(`Vorrei maggiori informazioni sulla soluzione: ${solutionTitle}`);
+    handleContextualStart(`Vorrei maggiori informazioni sulla soluzione: ${solutionTitle}`);
   };
-  
+
   const handleSupportClick = () => {
-    if (!isChatOpen) {
-      setIsChatOpen(true);
-    }
-    handleSendMessage('Ho bisogno di assistenza tecnica');
-  }
-  
+    handleContextualStart('Ho bisogno di assistenza tecnica');
+  };
+
   const handleConfiguratorClick = () => {
-    if (!isChatOpen) {
-      setIsChatOpen(true);
-    }
-    // Only send the initial message if the chat is empty
-    if (messages.length === 0) {
-      handleSendMessage('Vorrei configurare una soluzione');
-    }
-  }
+    handleContextualStart('Vorrei configurare una soluzione');
+  };
 
   const handleAdvantageClick = (advantageTitle: string) => {
-    if (!isChatOpen) {
-      setIsChatOpen(true);
-    }
-    handleSendMessage(`Potresti darmi più dettagli sul vantaggio "${advantageTitle}"?`);
+    handleContextualStart(`Potresti darmi più dettagli sul vantaggio "${advantageTitle}"?`);
   };
   
   const handleClearChat = () => {

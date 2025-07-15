@@ -26,6 +26,19 @@ export async function getResponse(
       user_message: message,
       session_id: sessionId,
     });
+    
+    // Fallback in case of empty or undefined response from Voiceflow
+    if (!voiceflowResult.response || voiceflowResult.response.length === 0) {
+      console.error("Voiceflow returned an empty or undefined response.");
+      const errorText = "Non ho ricevuto una risposta valida dall'assistente. Riprova.";
+      return {
+        sessionId,
+        botResponseText: errorText,
+        buttons: [],
+        content: { contentType: 'text', contentText: errorText, chatResponse: errorText },
+        source: 'voiceflow',
+      };
+    }
 
     console.log('Risposta da Voiceflow:', JSON.stringify(voiceflowResult.response, null, 2));
 
