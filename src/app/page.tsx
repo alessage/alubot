@@ -149,7 +149,10 @@ export default function Home() {
     if (!isChatOpen) {
       setIsChatOpen(true);
     }
-    handleSendMessage('Vorrei configurare una soluzione');
+    // Only send the initial message if the chat is empty
+    if (messages.length === 0) {
+      handleSendMessage('Vorrei configurare una soluzione');
+    }
   }
 
   const handleAdvantageClick = (advantageTitle: string) => {
