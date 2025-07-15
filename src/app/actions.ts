@@ -1,7 +1,7 @@
 'use server';
 
 import { voiceflowIntegration } from '@/ai/flows/voiceflow-integration';
-import { type DisplayContentOutput } from "@/ai/flows/dynamic-content-display";
+import { displayContent, type DisplayContentOutput } from "@/ai/flows/dynamic-content-display";
 import type { ChoiceButton } from '@/lib/types';
 import { z } from 'zod';
 
@@ -19,21 +19,18 @@ export async function getResponse(
   sessionId: string,
   message: string
 ): Promise<VoiceflowResponse> {
-
   console.log("Tentativo di connessione a Voiceflow...");
   console.log("Session ID:", sessionId);
   console.log("Project ID in uso:", voiceflowProjectId ? 'Sì' : 'No');
-  
+
   if (!voiceflowApiKey || !voiceflowProjectId) {
     console.error('La chiave API o l\'ID Progetto di Voiceflow non sono impostati nelle variabili d\'ambiente.');
+    const errorText = 'Il chatbot non è configurato. Si prega di contattare il supporto.';
     return {
       sessionId,
-      botResponseText: 'Il chatbot non è configurato. Si prega di contattare il supporto.',
+      botResponseText: errorText,
       buttons: [],
-      content: {
-        contentType: 'text',
-        contentText: 'Il chatbot non è configurato. Si prega di contattare il supporto.',
-      },
+      content: { contentType: 'text', contentText: errorText },
     };
   }
 
@@ -47,10 +44,11 @@ export async function getResponse(
 
     console.log("Risposta API Voiceflow:", JSON.stringify(voiceflowResult.response, null, 2));
 
+    const trace = voiceflowResult.response;
     let botResponseText = '';
     let buttons: ChoiceButton[] = [];
-    const trace = (voiceflowResult.response as any);
-    
+    let currentSolution: string | undefined = undefined;
+
     if (Array.isArray(trace)) {
       const textMessages = trace
         .filter(t => (t.type === 'speak' || t.type === 'text') && t.payload?.message)
@@ -59,30 +57,34 @@ export async function getResponse(
       if (textMessages.length > 0) {
         botResponseText = textMessages.join(' ');
       }
-      
+
       const choiceTrace = trace.find(t => t.type === 'choice' && t.payload?.buttons);
       if (choiceTrace) {
         buttons = choiceTrace.payload.buttons.map((btn: any) => ({
           text: btn.name,
-          payload: btn.request.payload
+          payload: btn.request.payload,
         }));
       }
-    }
-    
-    if (!botResponseText && buttons.length === 0) {
-      const isEnding = Array.isArray(trace) && trace.some(t => t.type === 'end');
-      if (isEnding) {
-        botResponseText = "La nostra conversazione è terminata. Sentiti libero di iniziarne una nuova!";
-      } else {
-        console.warn("Ricevuta una traccia da Voiceflow senza un evento valido di tipo text/speak/choice:", trace);
-        botResponseText = "Ho ricevuto una risposta inaspettata. Potresti riprovare?";
+
+      // Check for a solution context for the dynamic content display
+      const firstChoice = buttons.length > 0 ? buttons[0].text : undefined;
+      currentSolution = firstChoice;
+
+      if (!botResponseText && buttons.length === 0) {
+        const isEnding = trace.some(t => t.type === 'end');
+        if (isEnding) {
+          botResponseText = "La nostra conversazione è terminata. Sentiti libero di iniziarne una nuova!";
+        } else {
+          console.warn("Ricevuta una traccia da Voiceflow senza un evento valido di tipo text/speak/choice:", trace);
+          botResponseText = "Ho ricevuto una risposta inaspettata. Potresti riprovare?";
+        }
       }
     }
 
-    const contentResult: DisplayContentOutput = {
-      contentType: 'text',
-      contentText: botResponseText,
-    };
+    const contentResult = await displayContent({
+      userInput: message,
+      currentSolution,
+    });
 
     return {
       sessionId: voiceflowResult.session_id,
@@ -92,14 +94,12 @@ export async function getResponse(
     };
   } catch (error) {
     console.error("Errore durante la chiamata API a Voiceflow:", error);
+    const errorText = "Sto riscontrando problemi a connettermi ai miei servizi. Riprova tra qualche istante.";
     return {
       sessionId,
-      botResponseText: "Sto riscontrando problemi a connettermi ai miei servizi. Riprova tra qualche istante.",
+      botResponseText: errorText,
       buttons: [],
-      content: {
-        contentType: 'text',
-        contentText: "Sto riscontrando problemi a connettermi ai miei servizi. Riprova tra qualche istante.",
-      },
+      content: { contentType: 'text', contentText: errorText },
     };
   }
 }

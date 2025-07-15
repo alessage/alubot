@@ -4,10 +4,11 @@ import { useState, useRef, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { SendHorizonal } from 'lucide-react';
+import { SendHorizonal, Mic, MicOff } from 'lucide-react';
 import type { Message } from '@/lib/types';
 import { ChatMessage } from './chat-message';
 import { AlumotionLogo } from './logo';
+import SpeechRecognition, { useSpeechRecognition } from 'react-speech-recognition';
 
 interface ChatPanelProps {
   messages: Message[];
@@ -18,6 +19,17 @@ interface ChatPanelProps {
 export function ChatPanel({ messages, onSendMessage, isBotTyping }: ChatPanelProps) {
   const [input, setInput] = useState('');
   const scrollViewportRef = useRef<HTMLDivElement>(null);
+
+  const {
+    transcript,
+    listening,
+    resetTranscript,
+    browserSupportsSpeechRecognition
+  } = useSpeechRecognition();
+
+  useEffect(() => {
+    setInput(transcript);
+  }, [transcript]);
 
   useEffect(() => {
     if (scrollViewportRef.current) {
@@ -30,11 +42,21 @@ export function ChatPanel({ messages, onSendMessage, isBotTyping }: ChatPanelPro
     if (input.trim()) {
       onSendMessage(input);
       setInput('');
+      resetTranscript();
     }
   };
   
   const handleButtonClick = (payload: string) => {
     onSendMessage(payload, true);
+  };
+
+  const toggleListening = () => {
+    if (listening) {
+      SpeechRecognition.stopListening();
+    } else {
+      resetTranscript();
+      SpeechRecognition.startListening({ continuous: true, language: 'it-IT' });
+    }
   };
 
   return (
@@ -61,6 +83,11 @@ export function ChatPanel({ messages, onSendMessage, isBotTyping }: ChatPanelPro
             disabled={isBotTyping}
             aria-label="Chat input"
           />
+          {browserSupportsSpeechRecognition && (
+            <Button type="button" size="icon" variant={listening ? "destructive" : "outline"} onClick={toggleListening} aria-label="Attiva microfono">
+              {listening ? <MicOff /> : <Mic />}
+            </Button>
+          )}
           <Button type="submit" size="icon" aria-label="Invia messaggio" disabled={isBotTyping || !input.trim()}>
             <SendHorizonal />
           </Button>

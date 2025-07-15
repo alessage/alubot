@@ -89,7 +89,7 @@ export function ConfigurationPanel({ content, slides }: ConfigurationPanelProps)
   };
   
   return (
-    <div className="w-full h-full flex flex-col items-center justify-center animate-fade-in">
+    <div className="w-full h-full flex flex-col items-center justify-center animate-fade-in p-4 bg-background">
       {renderContent()}
     </div>
   )

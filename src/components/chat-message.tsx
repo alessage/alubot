@@ -2,9 +2,10 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import type { Message } from "@/lib/types";
-import { Bot, User } from "lucide-react";
+import { Bot, User, PlayCircle, PauseCircle } from "lucide-react";
 import { LeadCaptureForm } from "./lead-capture-form";
 import { Button } from "./ui/button";
+import { useState, useEffect } from "react";
 
 interface ChatMessageProps {
   message: Message;
@@ -14,6 +15,37 @@ interface ChatMessageProps {
 
 export function ChatMessage({ message, onButtonClick, isBotTyping }: ChatMessageProps) {
   const isBot = message.sender === 'bot';
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [utterance, setUtterance] = useState<SpeechSynthesisUtterance | null>(null);
+
+  useEffect(() => {
+    if (isBot && message.text) {
+      const newUtterance = new SpeechSynthesisUtterance(message.text);
+      newUtterance.lang = 'it-IT';
+      newUtterance.onend = () => setIsPlaying(false);
+      setUtterance(newUtterance);
+    }
+
+    return () => {
+      if (utterance) {
+        speechSynthesis.cancel();
+      }
+    };
+  }, [message.text, isBot]);
+
+  const handlePlayPause = () => {
+    if (!utterance) return;
+
+    if (isPlaying) {
+      speechSynthesis.pause();
+      setIsPlaying(false);
+    } else {
+      speechSynthesis.cancel(); // Stop any other speech
+      speechSynthesis.speak(utterance);
+      setIsPlaying(true);
+    }
+  };
+
 
   if (message.isLoading) {
     return (
@@ -40,37 +72,44 @@ export function ChatMessage({ message, onButtonClick, isBotTyping }: ChatMessage
           </AvatarFallback>
       </Avatar>
       <div className={cn(
-        "max-w-md space-y-2 rounded-lg p-3 shadow-sm",
+        "max-w-md space-y-2 rounded-lg p-3 shadow-sm flex items-start gap-2",
         isBot ? "bg-card text-card-foreground" : "bg-primary text-primary-foreground"
       )}>
-        {message.text && <p className="text-sm leading-relaxed">{message.text}</p>}
+        <div className="flex-1">
+          {message.text && <p className="text-sm leading-relaxed">{message.text}</p>}
 
-        {isBot && message.buttons && message.buttons.length > 0 && (
-          <div className="flex flex-wrap gap-2 pt-2">
-            {message.buttons.map((button, index) => (
-              <Button 
-                key={index} 
-                variant="default"
-                size="sm"
-                onClick={() => onButtonClick(button.payload)}
-                disabled={isBotTyping}
-                className="bg-primary text-primary-foreground hover:bg-primary/90"
-              >
-                {button.text}
-              </Button>
-            ))}
-          </div>
-        )}
+          {isBot && message.buttons && message.buttons.length > 0 && (
+            <div className="flex flex-wrap gap-2 pt-2">
+              {message.buttons.map((button, index) => (
+                <Button 
+                  key={index} 
+                  variant="default"
+                  size="sm"
+                  onClick={() => onButtonClick(button.payload)}
+                  disabled={isBotTyping}
+                  className="bg-primary text-primary-foreground hover:bg-primary/90"
+                >
+                  {button.text}
+                </Button>
+              ))}
+            </div>
+          )}
 
-        {isBot && message.content?.shouldCaptureLead && (
-          <Card className="mt-4 bg-background">
-            <CardHeader className="p-4">
-              <CardTitle className="font-headline text-base">Contattaci</CardTitle>
-            </CardHeader>
-            <CardContent className="p-4 pt-0">
-              <LeadCaptureForm />
-            </CardContent>
-          </Card>
+          {isBot && message.content?.shouldCaptureLead && (
+            <Card className="mt-4 bg-background">
+              <CardHeader className="p-4">
+                <CardTitle className="font-headline text-base">Contattaci</CardTitle>
+              </CardHeader>
+              <CardContent className="p-4 pt-0">
+                <LeadCaptureForm />
+              </CardContent>
+            </Card>
+          )}
+        </div>
+        {isBot && message.text && (
+          <Button variant="ghost" size="icon" className="h-6 w-6 shrink-0" onClick={handlePlayPause}>
+            {isPlaying ? <PauseCircle size={18} /> : <PlayCircle size={18} />}
+          </Button>
         )}
       </div>
     </div>

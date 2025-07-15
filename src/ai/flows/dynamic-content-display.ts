@@ -35,22 +35,36 @@ const displayContentPrompt = ai.definePrompt({
   name: 'displayContentPrompt',
   input: {schema: DisplayContentInputSchema},
   output: {schema: DisplayContentOutputSchema},
-  prompt: `Based on the user's input and the current solution being discussed, determine the type of content to display (text, image, video, or slide) and provide the relevant content URL or text.
+  prompt: `You are an AI assistant for Alumotion, a company specializing in industrial automation solutions.
+Your task is to decide what content to show in the main display panel next to the chat.
+The content should be relevant to the user's query and the current topic of conversation.
+
+You can choose to display:
+- 'slide': Show a specific slide from the main carousel. Use 'slideNumber' to specify the index (0 for Robotics, 1 for Linear Motion, 2 for Conveyor Systems, 3 for Machine Guarding).
+- 'image': Display a specific image. Provide a 'contentUrl' and optional 'contentText'. Use placeholder URLs like 'https://placehold.co/800x600.png'.
+- 'video': Display a video. Provide a 'contentUrl' for a YouTube embed link.
+- 'text': Show only default text content.
+
+You can also decide if it's a good time to ask for the user's contact information by setting 'shouldCaptureLead' to true. For example, after providing a detailed solution or if the user asks to be contacted.
+
+User Input: "{{userInput}}"
+Current Solution/Topic: "{{currentSolution}}"
+
+Analyze the input and respond with the most appropriate content type and data.
+
+Examples:
+- If user says "Tell me about robotics", you should respond with: { "contentType": "slide", "slideNumber": 0 }
+- If user asks "Show me a diagram of a linear actuator", you could respond with: { "contentType": "image", "contentUrl": "https://placehold.co/800x600.png", "contentText": "Schema di un attuatore lineare." }
+- If user asks for a video, respond with: { "contentType": "video", "contentUrl": "https://www.youtube.com/embed/dQw4w9WgXcQ" }
+- If the conversation seems to be concluding or the user requests a quote, respond with: { "shouldCaptureLead": true, "contentType": "text" }
+
+Based on the user's input, determine the type of content to display (text, image, video, or slide) and provide the relevant content URL or text.
 
 User Input: {{{userInput}}}
 Current Solution: {{{currentSolution}}}
 Context: {{{context}}}
 
 Consider whether or not the chatbot should capture lead information at this point in the conversation.
-
-Output the response in JSON format:
-{
-  "contentType": "<text | image | video | slide>",
-  "contentUrl": "<url>",
-  "contentText": "<text>",
-  "slideNumber": <number>,
-  "shouldCaptureLead": <boolean>
-}
 `,
 });
 
