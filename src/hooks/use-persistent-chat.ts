@@ -6,12 +6,18 @@ const genId = () => Date.now().toString(36) + Math.random().toString(36).substri
 const CHAT_MESSAGES_KEY = 'chatMessages';
 const CHAT_SESSION_ID_KEY = 'chatSessionId';
 
-export function usePersistentChat() {
+export function usePersistentChat(enabled: boolean) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [sessionId, setSessionId] = useState<string>('');
 
-  // Load chat from sessionStorage on initial mount
+  // Effect to load chat state from sessionStorage on mount
   useEffect(() => {
+    if (!enabled) {
+      // If persistence is disabled, ensure we have a session ID for the current session.
+      setSessionId(genId());
+      return;
+    }
+    
     try {
       const storedMessages = sessionStorage.getItem(CHAT_MESSAGES_KEY);
       const storedSessionId = sessionStorage.getItem(CHAT_SESSION_ID_KEY);
@@ -28,47 +34,41 @@ export function usePersistentChat() {
         sessionStorage.setItem(CHAT_SESSION_ID_KEY, newSessionId);
       }
     } catch (error) {
-      console.error("Failed to access sessionStorage or parse chat data:", error);
-      // Fallback to a new session if storage fails
-      const newSessionId = genId();
-      setSessionId(newSessionId);
+      console.error("Failed to access sessionStorage:", error);
+      setSessionId(genId());
     }
-  }, []);
+  }, [enabled]);
 
-  // Save chat to sessionStorage whenever messages change
+  // Effect to save chat messages to sessionStorage when they change
   useEffect(() => {
+    if (!enabled || messages.length === 0) return;
     try {
-      if (messages.length > 0) {
-        sessionStorage.setItem(CHAT_MESSAGES_KEY, JSON.stringify(messages));
-      }
+      sessionStorage.setItem(CHAT_MESSAGES_KEY, JSON.stringify(messages));
     } catch (error) {
-      console.error("Failed to save chat messages to sessionStorage:", error);
+      console.error("Failed to save messages to sessionStorage:", error);
     }
-  }, [messages]);
+  }, [messages, enabled]);
 
-  // Save sessionId to sessionStorage whenever it changes
+  // Effect to save session ID to sessionStorage when it changes
   useEffect(() => {
+    if (!enabled || !sessionId) return;
     try {
-        if (sessionId) {
-            sessionStorage.setItem(CHAT_SESSION_ID_KEY, sessionId);
-        }
+      sessionStorage.setItem(CHAT_SESSION_ID_KEY, sessionId);
     } catch (error) {
       console.error("Failed to save session ID to sessionStorage:", error);
     }
-  }, [sessionId]);
+  }, [sessionId, enabled]);
 
-  const clearChat = useCallback(() => {
-    try {
-      sessionStorage.removeItem(CHAT_MESSAGES_KEY);
-      sessionStorage.removeItem(CHAT_SESSION_ID_KEY);
-      setMessages([]);
-      const newSessionId = genId();
-      setSessionId(newSessionId);
-      sessionStorage.setItem(CHAT_SESSION_ID_KEY, newSessionId);
-    } catch (error) {
-      console.error("Failed to clear chat from sessionStorage:", error);
-    }
-  }, []);
+  // Extended setMessages to handle clearing session storage if persistence is disabled
+  const clearableSetMessages = useCallback((updater: React.SetStateAction<Message[]>) => {
+    setMessages(prevMessages => {
+        const newMessages = typeof updater === 'function' ? updater(prevMessages) : updater;
+        if (!enabled && sessionStorage.getItem(CHAT_MESSAGES_KEY)) {
+            sessionStorage.removeItem(CHAT_MESSAGES_KEY);
+        }
+        return newMessages;
+    });
+  }, [enabled]);
 
-  return { messages, setMessages, sessionId, clearChat };
+  return { messages, setMessages: clearableSetMessages, sessionId };
 }

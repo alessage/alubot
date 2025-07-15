@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { ChatPanel } from '@/components/chat-panel';
 import { ConfigurationPanel } from '@/components/configuration-panel';
 import type { Message, Slide, DisplayContentOutput } from '@/lib/types';
@@ -23,16 +23,17 @@ const genId = () => Date.now().toString(36) + Math.random().toString(36).substri
 
 interface ConfiguratorProps {
   initialMessage?: string | null;
+  isPersistenceEnabled: boolean;
 }
 
-export function Configurator({ initialMessage }: ConfiguratorProps) {
-  const { messages, sessionId, setMessages, clearChat } = usePersistentChat();
+export function Configurator({ initialMessage, isPersistenceEnabled }: ConfiguratorProps) {
+  const { messages, sessionId, setMessages } = usePersistentChat(isPersistenceEnabled);
   const [isBotTyping, setIsBotTyping] = useState(false);
   const [dynamicContent, setDynamicContent] = useState<DisplayContentOutput>(DEFAULT_CONTENT);
 
-  const handleSendMessage = async (text: string, isHidden: boolean = false) => {
-    if (!text.trim() || isBotTyping) return;
-    
+  const handleSendMessage = useCallback(async (text: string, isHidden: boolean = false) => {
+    if (!text.trim()) return;
+
     const userMessage: Message = { id: genId(), sender: 'user', text, isHidden };
     setMessages(prev => [...prev, userMessage]);
     setIsBotTyping(true);
@@ -60,16 +61,24 @@ export function Configurator({ initialMessage }: ConfiguratorProps) {
     } finally {
       setIsBotTyping(false);
     }
-  };
+  }, [sessionId, setMessages]);
+
 
   useEffect(() => {
-    // Gestisce il messaggio iniziale al mount/cambio prop
-    if (initialMessage) {
-        handleSendMessage(initialMessage, true);
-    } else if (initialMessage === null && messages.length === 0) {
-        // Se non c'è un messaggio iniziale e la chat è vuota, avvia la conversazione
-        handleSendMessage('start_conversation', true);
-    }
+    // This effect runs when the component mounts or when initialMessage changes.
+    const startConversation = () => {
+        // Case 1: An initial message is provided (e.g., user clicked a solution)
+        if (initialMessage) {
+            handleSendMessage(initialMessage, true);
+        } 
+        // Case 2: No initial message and the chat is empty, so get the welcome message.
+        else if (messages.length === 0) {
+            handleSendMessage('start_conversation', true);
+        }
+    };
+    
+    startConversation();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialMessage]);
 
   return (

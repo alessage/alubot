@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardTitle } from '@/components/ui/card';
-import { CheckCircle, ArrowRight, Wrench, BrainCircuit } from 'lucide-react';
+import { CheckCircle, ArrowRight, Wrench, BrainCircuit, Settings, PanelRight, History } from 'lucide-react';
 import { Configurator } from "@/components/configurator";
 import Image from 'next/image';
 import {
@@ -11,6 +11,16 @@ import {
   SheetDescription,
   SheetTitle,
 } from "@/components/ui/sheet"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog"
+import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 
 
 const advantages = [
@@ -38,32 +48,94 @@ const solutions = {
   ],
 };
 
+type ChatViewMode = 'modal' | 'sheet';
+
 export default function Home() {
   const [isChatOpen, setIsChatOpen] = useState(false);
   const [initialMessage, setInitialMessage] = useState<string | null>(null);
+  const [chatViewMode, setChatViewMode] = useState<ChatViewMode>('modal');
+  const [isPersistenceEnabled, setIsPersistenceEnabled] = useState(false);
+
+  // This key forces a re-mount of the configurator when persistence changes, clearing the state.
+  const configuratorKey = isPersistenceEnabled ? 'persistent' : 'volatile';
+
+  const openChat = (message: string | null) => {
+    setInitialMessage(message);
+    setIsChatOpen(true);
+  };
 
   const handleSolutionClick = (solutionTitle: string) => {
-    setInitialMessage(`Vorrei maggiori informazioni sulla soluzione: ${solutionTitle}`);
-    setIsChatOpen(true);
+    openChat(`Vorrei maggiori informazioni sulla soluzione: ${solutionTitle}`);
   };
   
   const handleSupportClick = () => {
-    setInitialMessage('Ho bisogno di assistenza tecnica');
-    setIsChatOpen(true);
+    openChat('Ho bisogno di assistenza tecnica');
   }
   
   const handleConfiguratorClick = () => {
-    setInitialMessage(null); // Imposta un messaggio nullo per avviare la conversazione con il benvenuto del bot
-    setIsChatOpen(true);
+    openChat(null); // No initial message to trigger the welcome flow
   }
 
   const handleAdvantageClick = (advantageTitle: string) => {
-    setInitialMessage(`Potresti darmi più dettagli sul vantaggio "${advantageTitle}"?`);
-    setIsChatOpen(true);
+    openChat(`Potresti darmi più dettagli sul vantaggio "${advantageTitle}"?`);
+  };
+
+  const ChatContainer = chatViewMode === 'modal' ? Dialog : Sheet;
+  const ChatContent = chatViewMode === 'modal' ? DialogContent : SheetContent;
+
+  const onOpenChange = (isOpen: boolean) => {
+    setIsChatOpen(isOpen);
+    if (!isOpen) {
+      setInitialMessage(null);
+    }
   };
 
   return (
     <main className="bg-white">
+      {/* Settings Popover */}
+      <div className="fixed bottom-4 right-4 z-50">
+          <Popover>
+              <PopoverTrigger asChild>
+                  <Button size="lg" className="rounded-full shadow-lg">
+                      <Settings className="mr-2" />
+                      Opzioni
+                  </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-80" align="end">
+                  <div className="grid gap-4">
+                      <div className="space-y-2">
+                          <h4 className="font-medium leading-none">Impostazioni Assistente</h4>
+                          <p className="text-sm text-muted-foreground">
+                              Personalizza la tua esperienza con l'assistente.
+                          </p>
+                      </div>
+                      <div className="grid gap-2">
+                           <div className="flex items-center justify-between">
+                              <Label htmlFor="view-mode-switch" className="flex items-center gap-2">
+                                <PanelRight size={16}/> Pannello Laterale
+                              </Label>
+                              <Switch
+                                  id="view-mode-switch"
+                                  checked={chatViewMode === 'sheet'}
+                                  onCheckedChange={(checked) => setChatViewMode(checked ? 'sheet' : 'modal')}
+                              />
+                          </div>
+                           <div className="flex items-center justify-between">
+                               <Label htmlFor="persistence-switch" className="flex items-center gap-2">
+                                <History size={16} /> Cronologia Chat
+                              </Label>
+                              <Switch
+                                  id="persistence-switch"
+                                  checked={isPersistenceEnabled}
+                                  onCheckedChange={setIsPersistenceEnabled}
+                              />
+                          </div>
+                      </div>
+                  </div>
+              </PopoverContent>
+          </Popover>
+      </div>
+
       {/* Hero Section */}
       <section className="text-center py-20 bg-gray-50">
         <div className="container mx-auto px-4">
@@ -129,20 +201,20 @@ export default function Home() {
         </div>
       </section>
       
-      <Sheet open={isChatOpen} onOpenChange={(isOpen) => {
-        setIsChatOpen(isOpen);
-        if (!isOpen) {
-          setInitialMessage(null); // Reset initial message when closing
-        }
-      }}>
-        <SheetContent className="w-full md:w-3/4 lg:w-2/3 xl:w-1/2 p-0" side="right">
-           <SheetTitle className="sr-only">Configuratore Conversazionale Alumotion</SheetTitle>
-           <SheetDescription className="sr-only">
-             Un pannello laterale contenente un assistente chatbot per configurare soluzioni di automazione industriale.
-           </SheetDescription>
-           <Configurator key={initialMessage} initialMessage={initialMessage} />
-        </SheetContent>
-      </Sheet>
+      <ChatContainer open={isChatOpen} onOpenChange={onOpenChange}>
+        <ChatContent 
+            className={chatViewMode === 'modal' 
+                ? 'h-[90vh] max-w-7xl w-full p-0' 
+                : 'w-full md:w-3/4 lg:w-2/3 xl:w-1/2 p-0'}
+            side="right"
+        >
+           <DialogTitle className="sr-only">Configuratore Conversazionale Alumotion</DialogTitle>
+           <DialogDescription className="sr-only">
+             Un pannello per interagire con un assistente chatbot per configurare soluzioni di automazione industriale.
+           </DialogDescription>
+           <Configurator key={configuratorKey} initialMessage={initialMessage} isPersistenceEnabled={isPersistenceEnabled} />
+        </ChatContent>
+      </ChatContainer>
 
     </main>
   );

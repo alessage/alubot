@@ -1,5 +1,4 @@
 'use client';
-import 'regenerator-runtime/runtime';
 
 import { useState, useRef, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
@@ -31,8 +30,9 @@ export function ChatPanel({ messages, onSendMessage, isBotTyping, initialInput }
   // Set initial input from prop only once
   useEffect(() => {
     if (initialInput) {
-      setInput(initialInput);
+      onSendMessage(initialInput, true);
     }
+     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialInput]);
 
   // Update input based on speech recognition transcript
