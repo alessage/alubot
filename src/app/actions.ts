@@ -30,7 +30,7 @@ export async function getResponse(
     const trace = voiceflowResult.response;
     let buttons: ChoiceButton[] = [];
     let textResponse = '';
-    let displayInstruction: any = { type: 'text' }; 
+    let displayInstruction: any = { type: 'text' }; // Default instruction
     let shouldCaptureLead = false;
 
     if (Array.isArray(trace)) {
@@ -44,20 +44,22 @@ export async function getResponse(
             payload: btn.request.payload,
           }));
         }
-        if ((t.type === 'code' && t.payload?.display) || (t.payload?.variables?.display)) {
+        
+        // Robustly find the 'display' variable, whether it's in a code step or set via a variable.
+        const displayVarSource = t.payload?.display || t.payload?.variables?.display;
+        if (displayVarSource) {
             try {
-                const displayVar = t.payload.display || t.payload.variables.display;
-                if (typeof displayVar === 'string') {
-                    displayInstruction = JSON.parse(displayVar);
+                // Check if it's a string that needs parsing or already a JSON object
+                if (typeof displayVarSource === 'string') {
+                    displayInstruction = JSON.parse(displayVarSource);
                 } else {
-                    displayInstruction = displayVar;
+                    displayInstruction = displayVarSource;
                 }
             } catch (e) {
-                console.error("Failed to parse display instruction from Voiceflow:", e);
+                console.error("Failed to parse 'display' instruction from Voiceflow payload:", t.payload, e);
             }
         }
-        if (t.type === 'stream' && t.payload?.src) {
-        }
+
         if(t.payload?.variables?.shouldCaptureLead === true) {
           shouldCaptureLead = true;
         }
