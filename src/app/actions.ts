@@ -78,8 +78,6 @@ export async function getResponse(
       }
     }
 
-    // This is the final content object we will return.
-    // The chatResponse is ALWAYS from Voiceflow.
     const finalContent: DisplayContentOutput = {
       contentType: displayInstruction.type || 'text',
       contentUrl: displayInstruction.url,
@@ -89,10 +87,9 @@ export async function getResponse(
       chatResponse: textResponse,
     };
     
-    let source: Message['source'] = 'voiceflow';
+    // The source of the chat text is ALWAYS Voiceflow.
+    const source: Message['source'] = 'voiceflow';
 
-    // IF agent mode is active, we call Genkit ONLY to get potential mainPageContent.
-    // Genkit no longer generates the chatResponse.
     if (isAgentMode) {
         const genkitResult = await displayContent({
             userInput: message,
@@ -105,17 +102,16 @@ export async function getResponse(
         if (genkitResult.mainPageContent) {
             finalContent.mainPageContent = genkitResult.mainPageContent;
         }
-        source = 'genkit'; // We mark it as genkit if the agent was active.
     }
     
     console.log('--- Contenuto finale ---', finalContent);
 
     return {
       sessionId: voiceflowResult.session_id,
-      botResponseText: finalContent.chatResponse, // Always from Voiceflow
+      botResponseText: finalContent.chatResponse, 
       buttons,
       content: finalContent,
-      source: source,
+      source: source, 
     };
 
   } catch (error) {
