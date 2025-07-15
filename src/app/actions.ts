@@ -6,6 +6,7 @@ import { z } from 'zod';
 
 const voiceflowApiKey = process.env.VOICEFLOW_API_KEY;
 const voiceflowProjectId = process.env.VOICEFLOW_PROJECT_ID;
+const googleApiKey = process.env.GOOGLE_API_KEY;
 
 export async function getResponse(
   sessionId: string,
@@ -30,6 +31,18 @@ export async function getResponse(
     };
   }
 
+  if (!googleApiKey) {
+    console.error('GOOGLE_API_KEY is not set in environment variables.');
+    return {
+      sessionId,
+      botResponseText: 'The AI content service is not configured. Please contact support.',
+      content: {
+        contentType: 'text',
+        contentText: 'The AI content service is not configured. Please contact support.',
+      },
+    };
+  }
+
   try {
     const voiceflowResult = await voiceflowIntegration({
       api_key: voiceflowApiKey,
@@ -41,7 +54,8 @@ export async function getResponse(
     console.log("Voiceflow API Response:", JSON.stringify(voiceflowResult.response, null, 2));
 
     let botResponseText = 'An error occurred while processing your request.';
-    const trace = voiceflowResult.response as any[];
+    // The actual conversation trace is in the `trace` property of the response object.
+    const trace = (voiceflowResult.response as any)?.trace as any[];
     
     if (Array.isArray(trace) && trace.length > 0) {
       const reversedTrace = [...trace].reverse();
