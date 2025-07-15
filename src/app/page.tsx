@@ -58,7 +58,8 @@ const DEFAULT_CONTENT: DisplayContentOutput = {
 const genId = () => Date.now().toString(36) + Math.random().toString(36).substring(2);
 
 type ChatViewMode = 'modal' | 'sheet';
-type SheetWidth = 'w-1/2' | 'w-3/4' | 'w-1/3';
+type SheetWidth = 'w-1/3' | 'w-1/2' | 'w-3/4';
+type ModalWidth = 'w-[85%]' | 'w-[90%]' | 'w-full';
 
 export default function Home() {
   const [isChatOpen, setIsChatOpen] = useState(false);
@@ -69,7 +70,8 @@ export default function Home() {
   const [isPersistenceEnabled, setIsPersistenceEnabled] = useState(true);
   const [isAgentModeEnabled, setIsAgentModeEnabled] = useState(true);
   const [sheetWidth, setSheetWidth] = useState<SheetWidth>('w-1/2');
-  
+  const [modalWidth, setModalWidth] = useState<ModalWidth>('w-[85%]');
+
   // State lifted up from Configurator
   const [isBotTyping, setIsBotTyping] = useState(false);
   const [dynamicContent, setDynamicContent] = useState<DisplayContentOutput>(DEFAULT_CONTENT);
@@ -77,7 +79,7 @@ export default function Home() {
   // Use the persistent chat hook
   const { messages, sessionId, setMessages } = usePersistentChat(isPersistenceEnabled);
 
-  const configuratorKey = `${isPersistenceEnabled}-${isAgentModeEnabled}-${chatViewMode}-${sheetWidth}`;
+  const configuratorKey = `${isPersistenceEnabled}-${isAgentModeEnabled}-${chatViewMode}-${sheetWidth}-${modalWidth}`;
 
   const openChat = (message: string | null) => {
     setInitialMessage(message);
@@ -183,7 +185,7 @@ export default function Home() {
                       <div className="grid gap-2">
                            <div className="flex items-center justify-between">
                               <Label htmlFor="view-mode-switch" className="flex items-center gap-2">
-                                <PanelRight size={16}/> Pannello Laterale
+                                <PanelRight size={16}/> Vista
                               </Label>
                               <Switch
                                   id="view-mode-switch"
@@ -191,11 +193,11 @@ export default function Home() {
                                   onCheckedChange={(checked) => setChatViewMode(checked ? 'sheet' : 'modal')}
                               />
                           </div>
-                           {chatViewMode === 'sheet' && (
+                           {chatViewMode === 'sheet' ? (
                                 <div className="pl-8 space-y-2 pt-2">
                                     <Label className="text-xs text-muted-foreground">Larghezza Pannello</Label>
                                     <RadioGroup
-                                        defaultValue={sheetWidth}
+                                        value={sheetWidth}
                                         onValueChange={(value) => setSheetWidth(value as SheetWidth)}
                                         className="flex gap-4"
                                     >
@@ -210,6 +212,28 @@ export default function Home() {
                                         <div className="flex items-center space-x-2">
                                             <RadioGroupItem value="w-3/4" id="w-3/4" />
                                             <Label htmlFor="w-3/4" className="text-sm font-normal">75%</Label>
+                                        </div>
+                                    </RadioGroup>
+                                </div>
+                            ) : (
+                                <div className="pl-8 space-y-2 pt-2">
+                                    <Label className="text-xs text-muted-foreground">Larghezza Finestra</Label>
+                                    <RadioGroup
+                                        value={modalWidth}
+                                        onValueChange={(value) => setModalWidth(value as ModalWidth)}
+                                        className="flex gap-4"
+                                    >
+                                        <div className="flex items-center space-x-2">
+                                            <RadioGroupItem value="w-[85%]" id="w-85" />
+                                            <Label htmlFor="w-85" className="text-sm font-normal">85%</Label>
+                                        </div>
+                                        <div className="flex items-center space-x-2">
+                                            <RadioGroupItem value="w-[90%]" id="w-90" />
+                                            <Label htmlFor="w-90" className="text-sm font-normal">90%</Label>
+                                        </div>
+                                        <div className="flex items-center space-x-2">
+                                            <RadioGroupItem value="w-full" id="w-100" />
+                                            <Label htmlFor="w-100" className="text-sm font-normal">100%</Label>
                                         </div>
                                     </RadioGroup>
                                 </div>
@@ -307,7 +331,7 @@ export default function Home() {
         <ChatContent 
             className={cn(
                 'p-0',
-                chatViewMode === 'modal' ? 'h-[90vh] max-w-4xl' : cn('h-full', sheetWidth),
+                chatViewMode === 'modal' ? cn('h-[90vh]', modalWidth) : cn('h-full', sheetWidth),
                 'flex flex-col' 
             )}
             side="right"
