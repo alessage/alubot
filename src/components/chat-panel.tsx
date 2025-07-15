@@ -1,7 +1,6 @@
 'use client';
-import 'regenerator-runtime/runtime';
 
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { SendHorizonal, Mic, MicOff } from 'lucide-react';
@@ -20,7 +19,14 @@ interface ChatPanelProps {
 export function ChatPanel({ messages, onSendMessage, isBotTyping, initialInput }: ChatPanelProps) {
   const [input, setInput] = useState(initialInput || '');
   const messagesEndRef = useRef<HTMLDivElement>(null);
-  const scrollContainerRef = useRef<HTMLDivElement>(null);
+  
+  const scrollToBottom = useCallback(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, []);
+
+  useEffect(() => {
+    scrollToBottom();
+  }, [messages, isBotTyping, scrollToBottom]);
 
   const {
     transcript,
@@ -28,21 +34,16 @@ export function ChatPanel({ messages, onSendMessage, isBotTyping, initialInput }
     resetTranscript,
     browserSupportsSpeechRecognition
   } = useSpeechRecognition();
-
-  const scrollToBottom = () => {
-    if (scrollContainerRef.current) {
-        scrollContainerRef.current.scrollTop = scrollContainerRef.current.scrollHeight;
-    }
-  };
   
+  useEffect(() => {
+    if (initialInput) {
+      setInput(initialInput);
+    }
+  }, [initialInput]);
+
   useEffect(() => {
     setInput(transcript);
   }, [transcript]);
-
-  useEffect(() => {
-    scrollToBottom();
-  }, [messages, isBotTyping]);
-
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -73,7 +74,7 @@ export function ChatPanel({ messages, onSendMessage, isBotTyping, initialInput }
         <h2 className="text-lg font-headline font-semibold text-right text-muted-foreground">Assistente</h2>
       </header>
       
-      <div ref={scrollContainerRef} className="flex-grow min-h-0 overflow-y-auto">
+      <div className="flex-1 min-h-0 overflow-y-auto">
         <div className="p-4 space-y-6">
           {messages.map((msg) => (
               !msg.isHidden && <ChatMessage key={msg.id} message={msg} onButtonClick={handleButtonClick} isBotTyping={isBotTyping} />
