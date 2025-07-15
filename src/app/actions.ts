@@ -2,7 +2,7 @@
 
 import { voiceflowIntegration } from '@/ai/flows/voiceflow-integration';
 import { displayContent } from '@/ai/flows/dynamic-content-display';
-import type { ChoiceButton, DisplayContentOutput } from '@/lib/types';
+import type { ChoiceButton, DisplayContentOutput, Message } from '@/lib/types';
 import { z } from 'zod';
 
 type VoiceflowResponse = {
@@ -10,6 +10,7 @@ type VoiceflowResponse = {
   botResponseText: string;
   buttons: ChoiceButton[];
   content: DisplayContentOutput;
+  source: Message['source'];
 };
 
 export async function getResponse(
@@ -91,6 +92,7 @@ export async function getResponse(
             botResponseText: genkitContent.chatResponse,
             buttons,
             content: genkitContent,
+            source: 'genkit',
         };
     }
 
@@ -111,6 +113,7 @@ export async function getResponse(
       botResponseText: content.chatResponse,
       buttons,
       content,
+      source: 'voiceflow',
     };
 
   } catch (error) {
@@ -121,6 +124,7 @@ export async function getResponse(
       botResponseText: errorText,
       buttons: [],
       content: { contentType: 'text', contentText: errorText, chatResponse: errorText },
+      source: 'voiceflow',
     };
   }
 }

@@ -47,23 +47,23 @@ const advantages = [
 
 const solutions = {
   plugAndPlay: [
-    { title: 'Smerigliatura', image: 'https://placehold.co/600x400.png', hint: 'grinding robot' },
-    { title: 'Saldatura', image: 'https://placehold.co/600x400.png', hint: 'welding robot' },
-    { title: 'Avvitatura', image: 'https://placehold.co/600x400.png', hint: 'screwing robot' },
+    { title: 'Smerigliatura', image: 'https://marcog340.sg-host.com/wp-content/uploads/2024/06/soluzioni-smerigliatura.jpg', hint: 'grinding robot' },
+    { title: 'Saldatura', image: 'https://marcog340.sg-host.com/wp-content/uploads/2024/06/soluzioni-saldatura.jpg', hint: 'welding robot' },
+    { title: 'Avvitatura', image: 'https://marcog340.sg-host.com/wp-content/uploads/2024/06/soluzioni-avvitatura.jpg', hint: 'screwing robot' },
   ],
   nonPlugAndPlay: [
-    { title: 'Asservimento Macchine', image: 'https://placehold.co/600x400.png', hint: 'machine tending' },
-    { title: 'Controllo Qualità', image: 'https://placehold.co/600x400.png', hint: 'quality control robot' },
-    { title: 'Packaging e Pallettizzazione', image: 'https://placehold.co/600x400.png', hint: 'packaging robot' },
-    { title: 'Assemblaggio', image: 'https://placehold.co/600x400.png', hint: 'assembly robot' },
-    { title: 'Incollaggio e Fissaggio', image: 'https://placehold.co/600x400.png', hint: 'gluing robot' },
-    { title: 'Pick & Place', image: 'https://placehold.co/600x400.png', hint: 'pick place robot' },
+    { title: 'Asservimento Macchine', image: 'https://marcog340.sg-host.com/wp-content/uploads/2024/06/soluzioni-asservimento.jpg', hint: 'machine tending' },
+    { title: 'Controllo Qualità', image: 'https://marcog340.sg-host.com/wp-content/uploads/2024/06/soluzioni-controllo-qualita.jpg', hint: 'quality control robot' },
+    { title: 'Packaging e Pallettizzazione', image: 'https://marcog340.sg-host.com/wp-content/uploads/2024/06/soluzioni-packaging.jpg', hint: 'packaging robot' },
+    { title: 'Assemblaggio', image: 'https://marcog340.sg-host.com/wp-content/uploads/2024/06/soluzioni-assemblaggio.jpg', hint: 'assembly robot' },
+    { title: 'Incollaggio e Fissaggio', image: 'https://marcog340.sg-host.com/wp-content/uploads/2024/06/soluzioni-incollaggio.jpg', hint: 'gluing robot' },
+    { title: 'Pick & Place', image: 'https://marcog340.sg-host.com/wp-content/uploads/2024/06/soluzioni-pick-place.jpg', hint: 'pick place robot' },
   ],
   other: [
-      { title: 'Sistemi di visione', image: 'https://placehold.co/600x400.png', hint: 'vision systems' },
-      { title: 'Marcatura laser', image: 'https://placehold.co/600x400.png', hint: 'laser marking' },
-      { title: 'Isole robotizzate personalizzate', image: 'https://placehold.co/600x400.png', hint: 'robotic cells' },
-      { title: 'Software', image: 'https://placehold.co/600x400.png', hint: 'industrial software' },
+      { title: 'Sistemi di visione', image: 'https://marcog340.sg-host.com/wp-content/uploads/2024/06/soluzioni-sistemi-visione.jpg', hint: 'vision systems' },
+      { title: 'Marcatura laser', image: 'https://marcog340.sg-host.com/wp-content/uploads/2024/06/soluzioni-marcatura-laser.jpg', hint: 'laser marking' },
+      { title: 'Isole robotizzate personalizzate', image: 'https://marcog340.sg-host.com/wp-content/uploads/2024/06/soluzioni-isole-robotizzate.jpg', hint: 'robotic cells' },
+      { title: 'Software', image: 'https://marcog340.sg-host.com/wp-content/uploads/2024/06/soluzioni-software.jpg', hint: 'industrial software' },
   ]
 };
 
@@ -111,7 +111,7 @@ export default function Home() {
     setIsBotTyping(true);
 
     try {
-      const { content, botResponseText, buttons } = await getResponse(sessionId, text, isAgentModeEnabled);
+      const { content, botResponseText, buttons, source } = await getResponse(sessionId, text, isAgentModeEnabled);
       
       const botMessage: Message = {
         id: genId(),
@@ -119,6 +119,7 @@ export default function Home() {
         text: botResponseText,
         buttons: buttons,
         shouldCaptureLead: content.shouldCaptureLead,
+        source: source,
       };
       setMessages(prev => [...prev, botMessage]);
       setDynamicContent(content);
@@ -128,6 +129,7 @@ export default function Home() {
         id: genId(),
         sender: 'bot',
         text: 'Spiacenti, ho riscontrato un errore. Riprova.',
+        source: 'voiceflow',
       };
       setMessages(prev => [...prev, errorMessage]);
     } finally {
@@ -148,13 +150,14 @@ export default function Home() {
               setIsBotTyping(true);
               try {
                 // We force agent mode to false for the very first message.
-                const { content, botResponseText, buttons } = await getResponse(sessionId, 'start_conversation', false);
+                const { content, botResponseText, buttons, source } = await getResponse(sessionId, 'start_conversation', false);
                 const botMessage: Message = {
                     id: genId(),
                     sender: 'bot',
                     text: botResponseText,
                     buttons: buttons,
                     shouldCaptureLead: content.shouldCaptureLead,
+                    source: source,
                 };
                 setMessages(prev => [...prev, botMessage]);
                 setDynamicContent(content);
@@ -164,6 +167,7 @@ export default function Home() {
                     id: genId(),
                     sender: 'bot',
                     text: 'Spiacenti, ho riscontrato un errore. Riprova.',
+                    source: 'voiceflow',
                   };
                   setMessages(prev => [...prev, errorMessage]);
               } finally {

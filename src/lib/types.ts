@@ -11,6 +11,7 @@ export type Message = {
   buttons?: ChoiceButton[];
   isHidden?: boolean;
   shouldCaptureLead?: boolean;
+  source?: 'genkit' | 'voiceflow';
 };
 
 export type Slide = {

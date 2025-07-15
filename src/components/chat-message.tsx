@@ -78,51 +78,58 @@ export function ChatMessage({ message, onButtonClick, isBotTyping }: ChatMessage
           </AvatarFallback>
       </Avatar>
       <div className={cn(
-        "max-w-md space-y-2 rounded-lg p-3 shadow-sm flex items-start gap-2",
+        "max-w-md space-y-2 rounded-lg p-3 shadow-sm",
         isBot ? "bg-card text-card-foreground" : "bg-[#FEF2F3] text-foreground"
       )}>
-        <div className="flex-1 space-y-4">
-          {message.text && (
-             <div className={cn(
-                "prose prose-sm prose-p:my-0 prose-ul:my-0 prose-li:my-0 max-w-none text-current",
-                 isBot ? "prose-strong:text-card-foreground" : "prose-strong:text-foreground"
-              )}>
-                <ReactMarkdown>{message.text}</ReactMarkdown>
-             </div>
-          )}
-          
-          {isBot && message.buttons && message.buttons.length > 0 && (
-            <div className="flex flex-wrap gap-2 pt-2">
-              {message.buttons.map((button, index) => (
-                <Button 
-                  key={index} 
-                  variant="default"
-                  size="sm"
-                  onClick={() => onButtonClick(button.payload)}
-                  disabled={isBotTyping}
-                  className="bg-primary text-primary-foreground hover:bg-primary/90"
-                >
-                  {button.text}
-                </Button>
-              ))}
-            </div>
-          )}
+        <div className="flex items-start gap-2">
+          <div className="flex-1 space-y-2">
+            {message.text && (
+               <div className={cn(
+                  "prose prose-sm prose-p:my-0 prose-ul:my-0 prose-li:my-0 max-w-none text-current",
+                   isBot ? "prose-strong:text-card-foreground" : "prose-strong:text-foreground"
+                )}>
+                  <ReactMarkdown>{message.text}</ReactMarkdown>
+               </div>
+            )}
+            
+            {isBot && message.buttons && message.buttons.length > 0 && (
+              <div className="flex flex-wrap gap-2 pt-2">
+                {message.buttons.map((button, index) => (
+                  <Button 
+                    key={index} 
+                    variant="default"
+                    size="sm"
+                    onClick={() => onButtonClick(button.payload)}
+                    disabled={isBotTyping}
+                    className="bg-primary text-primary-foreground hover:bg-primary/90"
+                  >
+                    {button.text}
+                  </Button>
+                ))}
+              </div>
+            )}
 
-          {isBot && message.shouldCaptureLead && (
-            <Card className="mt-4 bg-background">
-              <CardHeader className="p-4">
-                <CardTitle className="font-headline text-base">Contattaci per un preventivo</CardTitle>
-              </CardHeader>
-              <CardContent className="p-4 pt-0">
-                <LeadCaptureForm />
-              </CardContent>
-            </Card>
+            {isBot && message.shouldCaptureLead && (
+              <Card className="mt-4 bg-background">
+                <CardHeader className="p-4">
+                  <CardTitle className="font-headline text-base">Contattaci per un preventivo</CardTitle>
+                </CardHeader>
+                <CardContent className="p-4 pt-0">
+                  <LeadCaptureForm />
+                </CardContent>
+              </Card>
+            )}
+          </div>
+          {isBot && hasTextContent && (
+            <Button variant="ghost" size="icon" className="h-6 w-6 shrink-0" onClick={handlePlayPause}>
+              {isPlaying ? <PauseCircle size={18} /> : <PlayCircle size={18} />}
+            </Button>
           )}
         </div>
-        {isBot && hasTextContent && (
-          <Button variant="ghost" size="icon" className="h-6 w-6 shrink-0" onClick={handlePlayPause}>
-            {isPlaying ? <PauseCircle size={18} /> : <PlayCircle size={18} />}
-          </Button>
+        {isBot && message.source && (
+          <div className="text-right text-xs text-muted-foreground/50 pt-1">
+            <span className="capitalize">{message.source}</span>
+          </div>
         )}
       </div>
     </div>
