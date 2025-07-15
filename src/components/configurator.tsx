@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { ChatPanel } from '@/components/chat-panel';
 import { ConfigurationPanel } from '@/components/configuration-panel';
 import type { Message, Slide, DisplayContentOutput } from '@/lib/types';
@@ -26,24 +26,22 @@ interface ConfiguratorProps {
 
 export function Configurator({ initialMessage }: ConfiguratorProps) {
   const [messages, setMessages] = useState<Message[]>([]);
-  const [sessionId, setSessionId] = useState<string>('');
+  const [sessionId, setSessionId] = useState<string>(genId());
   const [isBotTyping, setIsBotTyping] = useState(false);
   const [dynamicContent, setDynamicContent] = useState<DisplayContentOutput>(DEFAULT_CONTENT);
   const [initialInput, setInitialInput] = useState<string | undefined>(initialMessage);
+  const hasStartedConversation = useRef(false);
+
 
   const startConversation = useCallback(async () => {
-    setIsBotTyping(true);
-    const newSessionId = genId();
-    setSessionId(newSessionId);
-
     if (initialMessage) {
-        setInitialInput(initialMessage);
-        setIsBotTyping(false);
-        return;
+      setInitialInput(initialMessage);
+      return;
     }
     
+    setIsBotTyping(true);
     try {
-      const { content, botResponseText, buttons } = await getResponse(newSessionId, 'start_conversation');
+      const { content, botResponseText, buttons } = await getResponse(sessionId, 'start_conversation');
       
       const welcomeMessage: Message = {
         id: genId(),
@@ -65,30 +63,29 @@ export function Configurator({ initialMessage }: ConfiguratorProps) {
     }
     
     setIsBotTyping(false);
-  }, [initialMessage]);
+  }, [initialMessage, sessionId]);
 
   useEffect(() => {
-    startConversation();
+    if (!hasStartedConversation.current) {
+        startConversation();
+        hasStartedConversation.current = true;
+    }
   }, [startConversation]);
 
   const handleSendMessage = async (text: string, isHidden: boolean = false) => {
     if (!text.trim() || isBotTyping) return;
 
-    if (initialInput && text === initialInput) {
+    // Clear initial input once it's been sent
+    if (initialInput) {
       setInitialInput(undefined);
     }
-
+    
     const userMessage: Message = { id: genId(), sender: 'user', text, isHidden };
     setMessages(prev => [...prev, userMessage]);
     setIsBotTyping(true);
 
     try {
-      const currentSessionId = sessionId || genId();
-      if (!sessionId) {
-        setSessionId(currentSessionId);
-      }
-      
-      const { content, botResponseText, buttons } = await getResponse(currentSessionId, text);
+      const { content, botResponseText, buttons } = await getResponse(sessionId, text);
       
       const botMessage: Message = {
         id: genId(),
