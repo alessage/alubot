@@ -78,29 +78,9 @@ export async function getResponse(
       }
     }
 
-    // SE l'agent mode è attivo, usiamo il flow di Genkit per il layer creativo
-    if (isAgentMode) {
-        const genkitContent = await displayContent({
-            userInput: message,
-            voiceflowText: textResponse,
-            voiceflowButtons: buttons,
-            displayInstruction: displayInstruction,
-            shouldCaptureLead: shouldCaptureLead
-        });
-        
-        console.log('--- Contenuto da Genkit ---', genkitContent);
-        
-        return {
-            sessionId: voiceflowResult.session_id,
-            botResponseText: genkitContent.chatResponse,
-            buttons,
-            content: genkitContent,
-            source: 'genkit',
-        };
-    }
-
-    // ALTRIMENTI, costruiamo l'output direttamente come prima
-    const content: DisplayContentOutput = {
+    // This is the final content object we will return.
+    // The chatResponse is ALWAYS from Voiceflow.
+    const finalContent: DisplayContentOutput = {
       contentType: displayInstruction.type || 'text',
       contentUrl: displayInstruction.url,
       contentText: displayInstruction.html || displayInstruction.text,
@@ -109,14 +89,33 @@ export async function getResponse(
       chatResponse: textResponse,
     };
     
-    console.log('--- Contenuto finale (No Agent Mode) ---', content);
+    let source: Message['source'] = 'voiceflow';
+
+    // IF agent mode is active, we call Genkit ONLY to get potential mainPageContent.
+    // Genkit no longer generates the chatResponse.
+    if (isAgentMode) {
+        const genkitResult = await displayContent({
+            userInput: message,
+            voiceflowText: textResponse,
+            displayInstruction: displayInstruction,
+        });
+        
+        console.log('--- Contenuto da Genkit (solo per mainPage) ---', genkitResult);
+        
+        if (genkitResult.mainPageContent) {
+            finalContent.mainPageContent = genkitResult.mainPageContent;
+        }
+        source = 'genkit'; // We mark it as genkit if the agent was active.
+    }
+    
+    console.log('--- Contenuto finale ---', finalContent);
 
     return {
       sessionId: voiceflowResult.session_id,
-      botResponseText: content.chatResponse,
+      botResponseText: finalContent.chatResponse, // Always from Voiceflow
       buttons,
-      content,
-      source: 'voiceflow',
+      content: finalContent,
+      source: source,
     };
 
   } catch (error) {
