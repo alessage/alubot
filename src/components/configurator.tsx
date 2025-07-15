@@ -17,28 +17,45 @@ const ALL_SOLUTIONS: Slide[] = [
   { image: 'https://placehold.co/600x400.png', title: 'Protezioni per Macchinari', description: 'Soluzioni di sicurezza per proteggere il personale e le attrezzature.', hint: 'machine guarding' },
 ];
 
-export function Configurator() {
+interface ConfiguratorProps {
+  initialMessage?: string;
+}
+
+export function Configurator({ initialMessage }: ConfiguratorProps) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [sessionId, setSessionId] = useState<string>('');
   const [isBotTyping, setIsBotTyping] = useState(true);
-  const [dynamicContent, setDynamicContent] = useState<DisplayContentOutput>({ contentType: 'slide', slideNumber: 0 });
+  const [dynamicContent, setDynamicContent] = useState<DisplayContentOutput>({ contentType: 'text' });
 
   const startConversation = useCallback(async () => {
+    setIsBotTyping(true);
     const newSessionId = genId();
     setSessionId(newSessionId);
     
+    // Use the initial message from props, or a default starting message
+    const firstMessage = initialMessage || 'start_conversation';
+
     try {
-      const { content, botResponseText, buttons } = await getResponse(newSessionId, 'start_conversation');
-      setMessages([
-        {
-          id: genId(),
-          sender: 'bot',
-          text: botResponseText,
-          content: content,
-          buttons: buttons,
-        },
-      ]);
+      const { content, botResponseText, buttons } = await getResponse(newSessionId, firstMessage);
+      
+      const welcomeMessage: Message = {
+        id: genId(),
+        sender: 'bot',
+        text: botResponseText,
+        content: content,
+        buttons: buttons,
+      };
+      
+      // If there was an initial message from a click, add it to the chat history
+      const messageList = [];
+      if (initialMessage) {
+        messageList.push({ id: genId(), sender: 'user', text: initialMessage, isHidden: true });
+      }
+      messageList.push(welcomeMessage);
+
+      setMessages(messageList);
       setDynamicContent(content);
+
     } catch (error) {
       console.error("Impossibile avviare la conversazione:", error);
       setMessages([{
@@ -49,7 +66,7 @@ export function Configurator() {
     } finally {
       setIsBotTyping(false);
     }
-  }, []);
+  }, [initialMessage]);
 
   useEffect(() => {
     startConversation();
@@ -88,9 +105,8 @@ export function Configurator() {
   };
 
   return (
-    <Card className="w-full max-w-6xl mx-auto shadow-2xl rounded-2xl overflow-hidden">
-      <div className="h-[80vh] grid md:grid-cols-2">
-        <div className="h-full md:col-span-1">
+      <div className="h-full w-full grid md:grid-cols-2">
+        <div className="h-full md:col-span-1 bg-background">
           <ConfigurationPanel content={dynamicContent} slides={ALL_SOLUTIONS} />
         </div>
         <div className="h-full md:col-span-1 bg-secondary/30 md:border-l border-border">
@@ -101,6 +117,5 @@ export function Configurator() {
           />
         </div>
       </div>
-    </Card>
   );
 }

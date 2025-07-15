@@ -33,7 +33,7 @@ export function ConfigurationPanel({ content, slides }: ConfigurationPanelProps)
                 <CarouselItem key={index}>
                   <div className="p-1 h-full">
                     <Card className="h-full flex flex-col justify-center items-center overflow-hidden shadow-2xl rounded-2xl border-2 border-primary/10">
-                      <CardContent className="relative w-full aspect-[4/3] flex flex-col justify-end p-8">
+                      <CardContent className="relative w-full h-full flex flex-col justify-end p-8">
                         <Image src={slide.image} alt={slide.title} fill objectFit="cover" className="z-0" data-ai-hint={slide.hint} />
                         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent z-10"></div>
                         <div className="text-white z-20">
@@ -89,7 +89,7 @@ export function ConfigurationPanel({ content, slides }: ConfigurationPanelProps)
   };
   
   return (
-    <div className="w-full h-full flex flex-col items-center justify-center animate-fade-in p-4 bg-background">
+    <div className="w-full h-full flex flex-col items-center justify-center animate-fade-in bg-background">
       {renderContent()}
     </div>
   )

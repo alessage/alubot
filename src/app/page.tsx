@@ -1,10 +1,163 @@
 'use client'
+import { useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardTitle } from '@/components/ui/card';
+import { CheckCircle, ArrowRight, Wrench, BrainCircuit } from 'lucide-react';
 import { Configurator } from "@/components/configurator";
+import Image from 'next/image';
+import {
+  Dialog,
+  DialogContent,
+} from "@/components/ui/dialog"
+
+
+const advantages = [
+  { icon: CheckCircle, title: 'Automazione semplice e veloce', description: 'Soluzioni pronte all’uso per un’integrazione immediata e senza complicazioni.' },
+  { icon: CheckCircle, title: 'Maggiore produttività, meno problemi', description: 'Aumenta l’efficienza dei tuoi processi riducendo gli errori e i fermi macchina.' },
+  { icon: CheckCircle, title: 'Soluzioni standard flessibili', description: 'Prodotti versatili che si adattano perfettamente alle tue esigenze specifiche.' },
+  { icon: CheckCircle, title: 'Supporto e formazione dedicati', description: 'Un team di esperti sempre al tuo fianco per garantirti il massimo risultato.' },
+  { icon: CheckCircle, title: 'Assistenza just-in-time', description: 'Interventi rapidi e risolutivi per mantenere la tua produzione sempre attiva.' },
+  { icon: CheckCircle, title: 'Vantaggio competitivo immediato', description: 'Tecnologia all’avanguardia per superare la concorrenza e crescere sul mercato.' },
+];
+
+const solutions = {
+  plugAndPlay: [
+    { title: 'Smerigliatura', image: 'https://placehold.co/600x400.png', hint: 'grinding robot' },
+    { title: 'Saldatura', image: 'https://placehold.co/600x400.png', hint: 'welding robot' },
+    { title: 'Avvitatura', image: 'https://placehold.co/600x400.png', hint: 'screwing robot' },
+  ],
+  nonPlugAndPlay: [
+    { title: 'Asservimento Macchine', image: 'https://placehold.co/600x400.png', hint: 'machine tending' },
+    { title: 'Controllo Qualità', image: 'https://placehold.co/600x400.png', hint: 'quality control robot' },
+    { title: 'Packaging e Pallettizzazione', image: 'https://placehold.co/600x400.png', hint: 'packaging robot' },
+    { title: 'Assemblaggio', image: 'https://placehold.co/600x400.png', hint: 'assembly robot' },
+    { title: 'Incollaggio e Fissaggio', image: 'https://placehold.co/600x400.png', hint: 'gluing robot' },
+    { title: 'Pick & Place', image: 'https://placehold.co/600x400.png', hint: 'pick place robot' },
+  ],
+};
 
 export default function Home() {
+  const [isChatOpen, setIsChatOpen] = useState(false);
+  const [initialMessage, setInitialMessage] = useState('');
+
+  const handleSolutionClick = (solutionTitle: string) => {
+    setInitialMessage(`Vorrei maggiori informazioni sulla soluzione: ${solutionTitle}`);
+    setIsChatOpen(true);
+  };
+  
+  const handleSupportClick = () => {
+    setInitialMessage('Ho bisogno di assistenza tecnica');
+    setIsChatOpen(true);
+  }
+  
+  const handleConfiguratorClick = () => {
+    setInitialMessage('Vorrei configurare una soluzione personalizzata');
+    setIsChatOpen(true);
+  }
+
   return (
-    <main className="container mx-auto p-4 md:p-8 flex items-center justify-center min-h-screen">
-        <Configurator />
+    <main className="bg-white">
+      {/* Hero Section */}
+      <section className="text-center py-20 bg-gray-50">
+        <div className="container mx-auto px-4">
+          <h1 className="text-4xl md:text-5xl font-bold font-headline text-gray-800">Le soluzioni Alumotion</h1>
+          <p className="mt-4 max-w-2xl mx-auto text-lg text-gray-600">
+            Kit completi di hardware e software già pronti per essere integrati, ma anche soluzioni personalizzate sulle tue specifiche esigenze.
+          </p>
+          <div className="mt-8 flex justify-center gap-4">
+            <Button size="lg" onClick={handleConfiguratorClick}>
+              <BrainCircuit className="mr-2" /> Configura la tua Soluzione
+            </Button>
+            <Button size="lg" variant="outline" onClick={handleSupportClick}>
+              <Wrench className="mr-2" /> Richiedi Supporto
+            </Button>
+          </div>
+        </div>
+      </section>
+
+      {/* Advantages Section */}
+      <section className="py-20">
+        <div className="container mx-auto px-4">
+          <h2 className="text-3xl font-bold font-headline text-center text-gray-800 mb-12">I vantaggi delle soluzioni Alumotion</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {advantages.map((advantage, index) => (
+              <Card key={index} className="border-2 border-gray-100 shadow-lg rounded-xl hover:shadow-2xl hover:-translate-y-1 transition-all duration-300">
+                <CardContent className="p-6">
+                  <div className="flex items-center gap-4">
+                    <advantage.icon className="h-8 w-8 text-primary" />
+                    <CardTitle className="font-headline text-lg m-0">{advantage.title}</CardTitle>
+                  </div>
+                  <p className="mt-4 text-gray-600">{advantage.description}</p>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Solutions Sections */}
+      <section className="py-20 bg-gray-50">
+        <div className="container mx-auto px-4">
+          <SolutionCategory title="Plug & Play" solutions={solutions.plugAndPlay} onSolutionClick={handleSolutionClick} />
+          <div className="mt-20">
+            <SolutionCategory title="Non Plug & Play" solutions={solutions.nonPlugAndPlay} onSolutionClick={handleSolutionClick} />
+          </div>
+        </div>
+      </section>
+
+      {/* Final CTA */}
+      <section className="py-20">
+        <div className="container mx-auto px-4 text-center">
+          <h2 className="text-3xl font-bold font-headline text-gray-800">Hai bisogno di una soluzione differente?</h2>
+          <p className="mt-4 max-w-xl mx-auto text-lg text-gray-600">
+            Scegli il nostro configuratore o parla con un nostro esperto per creare la soluzione su misura per te.
+          </p>
+          <Button size="lg" className="mt-8" onClick={handleConfiguratorClick}>
+            Vai al configuratore <ArrowRight className="ml-2" />
+          </Button>
+        </div>
+      </section>
+      
+      <Dialog open={isChatOpen} onOpenChange={setIsChatOpen}>
+        <DialogContent className="max-w-6xl h-[90vh] p-0 !rounded-2xl">
+           <Configurator key={initialMessage} initialMessage={initialMessage} />
+        </DialogContent>
+      </Dialog>
+
     </main>
+  );
+}
+
+
+interface SolutionCategoryProps {
+  title: string;
+  solutions: { title: string; image: string; hint: string }[];
+  onSolutionClick: (title: string) => void;
+}
+
+function SolutionCategory({ title, solutions, onSolutionClick }: SolutionCategoryProps) {
+  return (
+    <div>
+      <h3 className="text-3xl font-bold font-headline text-gray-800 mb-2">{title}</h3>
+      <div className="h-1 w-20 bg-primary mb-8"></div>
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        {solutions.map((solution) => (
+          <Card key={solution.title} className="group overflow-hidden rounded-xl shadow-lg border-2 border-transparent hover:border-primary hover:shadow-2xl transition-all duration-300 cursor-pointer" onClick={() => onSolutionClick(solution.title)}>
+            <CardContent className="p-0">
+              <div className="relative h-56">
+                <Image src={solution.image} alt={solution.title} fill objectFit="cover" className="group-hover:scale-105 transition-transform duration-300" data-ai-hint={solution.hint}/>
+              </div>
+              <div className="p-6 bg-white">
+                <h4 className="font-headline text-xl font-semibold text-gray-800">{solution.title}</h4>
+                <div className="flex items-center text-primary mt-4 font-semibold">
+                  <span>Scopri di più</span>
+                  <ArrowRight className="ml-2 h-5 w-5 transition-transform duration-300 group-hover:translate-x-1" />
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+    </div>
   );
 }
