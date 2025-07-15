@@ -31,6 +31,8 @@ export async function getResponse(
     };
   }
 
+  // This check is no longer strictly necessary since we removed the direct Genkit call,
+  // but it's good practice to ensure all required keys are present for potential future use.
   if (!googleApiKey) {
     console.error('GOOGLE_API_KEY is not set in environment variables.');
     return {
@@ -54,23 +56,27 @@ export async function getResponse(
     console.log("Voiceflow API Response:", JSON.stringify(voiceflowResult.response, null, 2));
 
     let botResponseText = 'An error occurred while processing your request.';
-    // The actual conversation trace is in the `trace` property of the response object.
     const trace = (voiceflowResult.response as any)?.trace as any[];
     
     if (Array.isArray(trace) && trace.length > 0) {
+      // Find the last text or speak message in the trace by searching backwards.
       const reversedTrace = [...trace].reverse();
       const textTrace = reversedTrace.find(t => (t.type === 'text' || t.type === 'speak') && t.payload.message);
+
       if (textTrace) {
           botResponseText = textTrace.payload.message;
       } else if (trace.some(t => t.type === 'end')) {
+          // If no text response is found but the conversation ended, use an end message.
           botResponseText = "Our conversation has ended. Feel free to start a new one!";
+      } else {
+        console.warn("Received a trace from Voiceflow without a text/speak or end event:", trace);
+        botResponseText = "I received an unexpected response. Could you please try again?";
       }
     } else {
         console.warn("Received an empty or invalid trace from Voiceflow:", trace);
         botResponseText = "I received an unexpected response. Could you please try again?";
     }
 
-    // Since Voiceflow is the source of truth, we can create a simple content object.
     const contentResult: DisplayContentOutput = {
       contentType: 'text',
       contentText: botResponseText,
