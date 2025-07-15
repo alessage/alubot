@@ -131,18 +131,6 @@ export default function Home() {
     }
   }, [sessionId, setMessages, isAgentModeEnabled]);
 
-
-  useEffect(() => {
-    // This effect ensures that when the chat is cleared (messages array becomes empty),
-    // a new conversation is started automatically.
-    if (isChatOpen && messages.length === 0) {
-        handleSendMessage('start_conversation', true);
-    }
-  // This dependency array is crucial. It should only re-run when isChatOpen or messages.length changes.
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isChatOpen, messages.length]);
-
-
   const handleSolutionClick = (solutionTitle: string) => {
     if (!isChatOpen) {
       setIsChatOpen(true);
@@ -159,13 +147,9 @@ export default function Home() {
   
   const handleConfiguratorClick = () => {
     if (!isChatOpen) {
-        setIsChatOpen(true);
+      setIsChatOpen(true);
     }
-    // If the chat is already open, this will just send the start message.
-    // If it's closed, it will open it, and the useEffect will handle the start message.
-    if (messages.length === 0) {
-        handleSendMessage('start_conversation', true);
-    }
+    handleSendMessage('Vorrei configurare una soluzione');
   }
 
   const handleAdvantageClick = (advantageTitle: string) => {
@@ -179,7 +163,6 @@ export default function Home() {
     clearChat();
     // Also reset the dynamic content to the default welcome state
     setDynamicContent(DEFAULT_CONTENT);
-    // The useEffect will trigger the new conversation start
   };
 
   const ChatContainer = chatViewMode === 'modal' ? Dialog : Sheet;
