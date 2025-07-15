@@ -8,6 +8,8 @@ import Image from 'next/image';
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
+  DialogTitle,
 } from "@/components/ui/dialog"
 
 
@@ -120,6 +122,10 @@ export default function Home() {
       
       <Dialog open={isChatOpen} onOpenChange={setIsChatOpen}>
         <DialogContent className="max-w-6xl h-[90vh] p-0 !rounded-2xl">
+           <DialogTitle className="sr-only">Configuratore Conversazionale Alumotion</DialogTitle>
+           <DialogDescription className="sr-only">
+             Una finestra di dialogo contenente un assistente chatbot per configurare soluzioni di automazione industriale.
+           </DialogDescription>
            <Configurator key={initialMessage} initialMessage={initialMessage} />
         </DialogContent>
       </Dialog>
