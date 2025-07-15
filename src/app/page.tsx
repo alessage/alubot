@@ -21,6 +21,8 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { getResponse } from '@/app/actions';
 import type { Message, DisplayContentOutput } from '@/lib/types';
 import { usePersistentChat } from '@/hooks/use-persistent-chat';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { cn } from '@/lib/utils';
 
 
 const advantages = [
@@ -56,6 +58,7 @@ const DEFAULT_CONTENT: DisplayContentOutput = {
 const genId = () => Date.now().toString(36) + Math.random().toString(36).substring(2);
 
 type ChatViewMode = 'modal' | 'sheet';
+type SheetWidth = 'w-1/2' | 'w-3/4';
 
 export default function Home() {
   const [isChatOpen, setIsChatOpen] = useState(false);
@@ -65,6 +68,7 @@ export default function Home() {
   const [chatViewMode, setChatViewMode] = useState<ChatViewMode>('modal');
   const [isPersistenceEnabled, setIsPersistenceEnabled] = useState(false);
   const [isAgentModeEnabled, setIsAgentModeEnabled] = useState(false);
+  const [sheetWidth, setSheetWidth] = useState<SheetWidth>('w-1/2');
   
   // State lifted up from Configurator
   const [isBotTyping, setIsBotTyping] = useState(false);
@@ -187,6 +191,25 @@ export default function Home() {
                                   onCheckedChange={(checked) => setChatViewMode(checked ? 'sheet' : 'modal')}
                               />
                           </div>
+                           {chatViewMode === 'sheet' && (
+                                <div className="pl-8 space-y-2 pt-2">
+                                    <Label className="text-xs text-muted-foreground">Larghezza Pannello</Label>
+                                    <RadioGroup
+                                        defaultValue={sheetWidth}
+                                        onValueChange={(value: SheetWidth) => setSheetWidth(value)}
+                                        className="flex gap-4"
+                                    >
+                                        <div className="flex items-center space-x-2">
+                                            <RadioGroupItem value="w-1/2" id="w-1/2" />
+                                            <Label htmlFor="w-1/2" className="text-sm font-normal">50%</Label>
+                                        </div>
+                                        <div className="flex items-center space-x-2">
+                                            <RadioGroupItem value="w-3/4" id="w-3/4" />
+                                            <Label htmlFor="w-3/4" className="text-sm font-normal">75%</Label>
+                                        </div>
+                                    </RadioGroup>
+                                </div>
+                            )}
                            <div className="flex items-center justify-between">
                                <Label htmlFor="persistence-switch" className="flex items-center gap-2">
                                 <History size={16} /> Cronologia Chat
@@ -278,9 +301,10 @@ export default function Home() {
       
       <ChatContainer open={isChatOpen} onOpenChange={onOpenChange}>
         <ChatContent 
-            className={chatViewMode === 'modal' 
-                ? 'h-[90vh] max-w-7xl w-full p-0' 
-                : 'w-full md:w-3/4 lg:w-2/3 xl:w-1/2 p-0'}
+            className={cn(
+                'p-0',
+                chatViewMode === 'modal' ? 'h-[90vh] max-w-7xl w-full' : `h-full ${sheetWidth}`
+            )}
             side="right"
         >
            <DialogTitle className="sr-only">Configuratore Conversazionale Alumotion</DialogTitle>
