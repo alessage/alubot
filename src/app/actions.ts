@@ -32,6 +32,7 @@ export async function getResponse(
     const trace = voiceflowResult.response;
     let textResponse = '';
     let buttons: ChoiceButton[] = [];
+    // CRITICAL FIX: Always initialize displayInstruction with a safe default.
     let displayInstruction: any = { type: 'text' }; 
     let shouldCaptureLead = false;
 
@@ -71,8 +72,11 @@ export async function getResponse(
     }
     
     textResponse = textResponse.trim();
-    if (!textResponse && buttons.length === 0) {
-      textResponse = "Ho ricevuto la tua richiesta, ma non ho un testo da mostrare. Prova a chiedere altro.";
+    if (!textResponse && buttons.length === 0 && !shouldCaptureLead) {
+      const isTraceEnd = trace.some((item: any) => item.type === 'end');
+      if (!isTraceEnd) {
+        textResponse = "Ho ricevuto la tua richiesta, ma non ho un testo da mostrare. Prova a chiedere altro.";
+      }
     }
 
     // SE l'agent mode è attivo, usiamo il flow di Genkit per il layer creativo
