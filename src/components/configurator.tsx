@@ -78,6 +78,7 @@ export function Configurator({ initialMessage }: ConfiguratorProps) {
     const userMessage: Message = { id: genId(), sender: 'user', text, isHidden };
     setMessages(prev => [...prev, userMessage]);
     setIsBotTyping(true);
+    setDynamicContent({ contentType: 'text' }); // Reset content panel while waiting
 
     try {
       const { sessionId: newSessionId, content, botResponseText, buttons } = await getResponse(sessionId, text);

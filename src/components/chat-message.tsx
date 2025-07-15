@@ -19,8 +19,11 @@ export function ChatMessage({ message, onButtonClick, isBotTyping }: ChatMessage
   const [utterance, setUtterance] = useState<SpeechSynthesisUtterance | null>(null);
 
   useEffect(() => {
-    if (isBot && message.text) {
-      const newUtterance = new SpeechSynthesisUtterance(message.text);
+    // Create a text-only version of the message for speech synthesis
+    const textToSpeak = message.text || (message.content?.contentType === 'html' && message.content.contentText ? new DOMParser().parseFromString(message.content.contentText, "text/html").body.textContent : '');
+    
+    if (isBot && textToSpeak) {
+      const newUtterance = new SpeechSynthesisUtterance(textToSpeak);
       newUtterance.lang = 'it-IT';
       newUtterance.onend = () => setIsPlaying(false);
       setUtterance(newUtterance);
@@ -31,7 +34,7 @@ export function ChatMessage({ message, onButtonClick, isBotTyping }: ChatMessage
         speechSynthesis.cancel();
       }
     };
-  }, [message.text, isBot]);
+  }, [message.text, message.content, isBot]);
 
   const handlePlayPause = () => {
     if (!utterance) return;
@@ -63,6 +66,8 @@ export function ChatMessage({ message, onButtonClick, isBotTyping }: ChatMessage
       </div>
     );
   }
+  
+  const hasTextContent = message.text || (message.content?.contentType === 'html' && message.content.contentText);
 
   return (
     <div className={cn("flex items-end gap-3 animate-fade-in", isBot ? "justify-start" : "justify-end flex-row-reverse")}>
@@ -76,7 +81,11 @@ export function ChatMessage({ message, onButtonClick, isBotTyping }: ChatMessage
         isBot ? "bg-card text-card-foreground" : "bg-primary text-primary-foreground"
       )}>
         <div className="flex-1 space-y-4">
-          {message.text && <p className="text-sm leading-relaxed whitespace-pre-wrap">{message.text}</p>}
+          {message.text && message.content?.contentType !== 'html' && <p className="text-sm leading-relaxed whitespace-pre-wrap">{message.text}</p>}
+          
+          {isBot && message.content?.contentType === 'html' && message.content.contentText && (
+             <div className="prose prose-sm max-w-none text-card-foreground" dangerouslySetInnerHTML={{ __html: message.content.contentText }} />
+          )}
 
           {isBot && message.buttons && message.buttons.length > 0 && (
             <div className="flex flex-wrap gap-2 pt-2">
@@ -106,7 +115,7 @@ export function ChatMessage({ message, onButtonClick, isBotTyping }: ChatMessage
             </Card>
           )}
         </div>
-        {isBot && message.text && (
+        {isBot && hasTextContent && (
           <Button variant="ghost" size="icon" className="h-6 w-6 shrink-0" onClick={handlePlayPause}>
             {isPlaying ? <PauseCircle size={18} /> : <PlayCircle size={18} />}
           </Button>

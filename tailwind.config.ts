@@ -87,7 +87,44 @@ export default {
         "accordion-up": "accordion-up 0.2s ease-out",
         "fade-in": "fade-in 0.5s ease-in-out",
       },
+      typography: (theme) => ({
+        DEFAULT: {
+          css: {
+            color: theme('colors.foreground'),
+            h3: {
+              color: theme('colors.foreground'),
+              fontWeight: '600',
+            },
+            p: {
+              color: theme('colors.muted.foreground'),
+            },
+            ul: {
+              listStylePosition: 'inside',
+              paddingLeft: '0',
+            },
+            'ul > li::before': {
+              content: '""',
+              backgroundColor: theme('colors.primary.DEFAULT'),
+              width: '5px',
+              height: '5px',
+              borderRadius: '50%',
+              marginRight: '0.5em',
+              display: 'inline-block',
+            },
+            strong: {
+              color: theme('colors.foreground'),
+            },
+            a: {
+              color: theme('colors.primary.DEFAULT'),
+              '&:hover': {
+                color: theme('colors.primary.DEFAULT'),
+                opacity: 0.8,
+              },
+            },
+          },
+        },
+      }),
     },
   },
-  plugins: [require('tailwindcss-animate')],
+  plugins: [require('tailwindcss-animate'), require('@tailwindcss/typography')],
 } satisfies Config;

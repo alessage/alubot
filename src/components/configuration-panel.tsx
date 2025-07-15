@@ -71,6 +71,14 @@ export function ConfigurationPanel({ content, slides }: ConfigurationPanelProps)
              ></iframe>
            </Card>
         );
+      case 'html':
+        return content.contentText && (
+            <Card className="h-full w-full overflow-y-auto shadow-2xl rounded-2xl border-2 border-primary/10">
+                <CardContent className="p-8">
+                   <div className="prose prose-lg max-w-none" dangerouslySetInnerHTML={{ __html: content.contentText }} />
+                </CardContent>
+            </Card>
+        );
       default:
         return (
            <Card className="h-full w-full flex flex-col justify-center items-center bg-card shadow-2xl rounded-2xl border-2 border-primary/10">
@@ -89,7 +97,7 @@ export function ConfigurationPanel({ content, slides }: ConfigurationPanelProps)
   };
   
   return (
-    <div className="w-full h-full flex flex-col items-center justify-center animate-fade-in bg-background">
+    <div className="w-full h-full flex flex-col items-center justify-center animate-fade-in bg-background p-1">
       {renderContent()}
     </div>
   )
