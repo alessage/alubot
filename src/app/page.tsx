@@ -57,6 +57,11 @@ export default function Home() {
     setIsChatOpen(true);
   }
 
+  const handleAdvantageClick = (advantageTitle: string) => {
+    setInitialMessage(`Potresti darmi più dettagli sul vantaggio "${advantageTitle}"?`);
+    setIsChatOpen(true);
+  };
+
   return (
     <main className="bg-white">
       {/* Hero Section */}
@@ -83,7 +88,11 @@ export default function Home() {
           <h2 className="text-3xl font-bold font-headline text-center text-gray-800 mb-12">I vantaggi delle soluzioni Alumotion</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {advantages.map((advantage, index) => (
-              <Card key={index} className="border-2 border-gray-100 shadow-lg rounded-xl hover:shadow-2xl hover:-translate-y-1 transition-all duration-300">
+              <Card 
+                key={index} 
+                className="border-2 border-gray-100 shadow-lg rounded-xl hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 cursor-pointer"
+                onClick={() => handleAdvantageClick(advantage.title)}
+              >
                 <CardContent className="p-6">
                   <div className="flex items-center gap-4">
                     <advantage.icon className="h-8 w-8 text-primary" />
@@ -120,7 +129,12 @@ export default function Home() {
         </div>
       </section>
       
-      <Dialog open={isChatOpen} onOpenChange={setIsChatOpen}>
+      <Dialog open={isChatOpen} onOpenChange={(isOpen) => {
+        setIsChatOpen(isOpen);
+        if (!isOpen) {
+          setInitialMessage(''); // Reset initial message when closing
+        }
+      }}>
         <DialogContent className="max-w-6xl h-[90vh] p-0 !rounded-2xl">
            <DialogTitle className="sr-only">Configuratore Conversazionale Alumotion</DialogTitle>
            <DialogDescription className="sr-only">

@@ -27,7 +27,7 @@ interface ConfiguratorProps {
 export function Configurator({ initialMessage }: ConfiguratorProps) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [sessionId, setSessionId] = useState<string>('');
-  const [isBotTyping, setIsBotTyping] = useState(true);
+  const [isBotTyping, setIsBotTyping] = useState(false);
   const [dynamicContent, setDynamicContent] = useState<DisplayContentOutput>(DEFAULT_CONTENT);
   const [initialInput, setInitialInput] = useState<string | undefined>(initialMessage);
 
@@ -36,34 +36,35 @@ export function Configurator({ initialMessage }: ConfiguratorProps) {
     const newSessionId = genId();
     setSessionId(newSessionId);
 
-    // Se l'utente non ha cliccato su un pulsante, otteniamo il messaggio di benvenuto
-    if (!initialMessage) {
-      try {
-        const { content, botResponseText, buttons } = await getResponse(newSessionId, 'start_conversation');
-        
-        const welcomeMessage: Message = {
-          id: genId(),
-          sender: 'bot',
-          text: botResponseText,
-          buttons: buttons,
-          shouldCaptureLead: content.shouldCaptureLead,
-        };
-        
-        setMessages([welcomeMessage]);
-        setDynamicContent(content);
-      } catch (error) {
-        console.error("Impossibile avviare la conversazione:", error);
-        setMessages([{
-          id: genId(),
-          sender: 'bot',
-          text: 'Spiacenti, non è stato possibile connettersi al server. Si prega di aggiornare la pagina.'
-        }]);
-      }
+    // If there is an initial message, don't show a welcome message.
+    // The input will be pre-filled and the user will start the conversation.
+    if (initialMessage) {
+        setIsBotTyping(false);
+        return;
     }
-    
-    // Se c'è un messaggio iniziale, non facciamo nulla qui,
-    // l'input verrà pre-compilato e l'utente avvierà la conversazione.
-    // L'ID di sessione è già impostato.
+
+    // If the user hasn't clicked a button, get the welcome message.
+    try {
+      const { content, botResponseText, buttons } = await getResponse(newSessionId, 'start_conversation');
+      
+      const welcomeMessage: Message = {
+        id: genId(),
+        sender: 'bot',
+        text: botResponseText,
+        buttons: buttons,
+        shouldCaptureLead: content.shouldCaptureLead,
+      };
+      
+      setMessages([welcomeMessage]);
+      setDynamicContent(content);
+    } catch (error) {
+      console.error("Impossibile avviare la conversazione:", error);
+      setMessages([{
+        id: genId(),
+        sender: 'bot',
+        text: 'Spiacenti, non è stato possibile connettersi al server. Si prega di aggiornare la pagina.'
+      }]);
+    }
     
     setIsBotTyping(false);
   }, [initialMessage]);
@@ -75,7 +76,7 @@ export function Configurator({ initialMessage }: ConfiguratorProps) {
   const handleSendMessage = async (text: string, isHidden: boolean = false) => {
     if (!text.trim() || isBotTyping) return;
 
-    // Se l'input pre-compilato è stato inviato, lo cancelliamo
+    // Clear the pre-filled input after it's sent
     if (initialInput && text === initialInput) {
       setInitialInput(undefined);
     }
@@ -85,7 +86,13 @@ export function Configurator({ initialMessage }: ConfiguratorProps) {
     setIsBotTyping(true);
 
     try {
-      const { content, botResponseText, buttons } = await getResponse(sessionId, text);
+      // Use existing session ID, or start a new one if it doesn't exist.
+      const currentSessionId = sessionId || genId();
+      if (!sessionId) {
+        setSessionId(currentSessionId);
+      }
+      
+      const { content, botResponseText, buttons } = await getResponse(currentSessionId, text);
       
       const botMessage: Message = {
         id: genId(),
