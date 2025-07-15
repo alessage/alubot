@@ -1,7 +1,7 @@
 'use client';
 import 'regenerator-runtime/runtime';
 
-import { useState, useRef, useEffect, useCallback } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { SendHorizonal, Mic, MicOff } from 'lucide-react';
@@ -18,14 +18,8 @@ interface ChatPanelProps {
 }
 
 export function ChatPanel({ messages, onSendMessage, isBotTyping, initialInput }: ChatPanelProps) {
-  const [input, setInput] = useState(initialInput || '');
+  const [input, setInput] = useState('');
   const messagesContainerRef = useRef<HTMLDivElement>(null);
-  
-  useEffect(() => {
-    if (messagesContainerRef.current) {
-      messagesContainerRef.current.scrollTop = messagesContainerRef.current.scrollHeight;
-    }
-  }, [messages, isBotTyping]);
 
   const {
     transcript,
@@ -34,18 +28,26 @@ export function ChatPanel({ messages, onSendMessage, isBotTyping, initialInput }
     browserSupportsSpeechRecognition
   } = useSpeechRecognition();
   
+  // Set initial input from prop only once
   useEffect(() => {
     if (initialInput) {
       setInput(initialInput);
     }
   }, [initialInput]);
 
+  // Update input based on speech recognition transcript
   useEffect(() => {
-    // Only update input if listening, to avoid overwriting user's typing
     if (listening) {
       setInput(transcript);
     }
   }, [transcript, listening]);
+
+  // Scroll to bottom when new messages arrive
+  useEffect(() => {
+    if (messagesContainerRef.current) {
+      messagesContainerRef.current.scrollTop = messagesContainerRef.current.scrollHeight;
+    }
+  }, [messages, isBotTyping]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -76,11 +78,13 @@ export function ChatPanel({ messages, onSendMessage, isBotTyping, initialInput }
         <h2 className="text-lg font-headline font-semibold text-right text-muted-foreground">Assistente</h2>
       </header>
       
-      <div ref={messagesContainerRef} className="flex-1 min-h-0 overflow-y-auto p-4 space-y-6">
-          {messages.map((msg) => (
-              !msg.isHidden && <ChatMessage key={msg.id} message={msg} onButtonClick={handleButtonClick} isBotTyping={isBotTyping} />
-          ))}
-          {isBotTyping && <ChatMessage message={{ id: 'typing', sender: 'bot', isLoading: true }} onButtonClick={() => {}} isBotTyping={isBotTyping} />}
+      <div className="flex-1 min-h-0 overflow-y-auto" ref={messagesContainerRef}>
+          <div className="p-4 space-y-6">
+            {messages.map((msg) => (
+                !msg.isHidden && <ChatMessage key={msg.id} message={msg} onButtonClick={handleButtonClick} isBotTyping={isBotTyping} />
+            ))}
+            {isBotTyping && <ChatMessage message={{ id: 'typing', sender: 'bot', isLoading: true }} onButtonClick={() => {}} isBotTyping={isBotTyping} />}
+          </div>
       </div>
 
       <div className="p-4 border-t border-border bg-card flex-shrink-0">
@@ -94,7 +98,7 @@ export function ChatPanel({ messages, onSendMessage, isBotTyping, initialInput }
             aria-label="Chat input"
           />
           {browserSupportsSpeechRecognition && (
-            <Button type="button" size="icon" variant={listening ? "destructive" : "outline"} onClick={toggleListening} aria-label="Attiva microfono">
+            <Button type="button" size="icon" variant={listening ? "destructive" : "outline"} onClick={toggleListening} aria-label={listening ? "Disattiva microfono" : "Attiva microfono"}>
               {listening ? <MicOff /> : <Mic />}
             </Button>
           )}

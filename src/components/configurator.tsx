@@ -32,13 +32,15 @@ export function Configurator({ initialMessage }: ConfiguratorProps) {
   const [initialInput, setInitialInput] = useState<string | undefined>(initialMessage);
   const hasStartedConversation = useRef(false);
 
-
   const startConversation = useCallback(async () => {
+    // Se c'è un messaggio iniziale, lo impostiamo nell'input e lasciamo che l'utente lo invii.
     if (initialMessage) {
       setInitialInput(initialMessage);
+      // Non inviare nulla automaticamente, basta preparare l'input.
       return;
     }
-    
+
+    // Se non c'è un messaggio iniziale, avvia la conversazione con il benvenuto di Voiceflow.
     setIsBotTyping(true);
     try {
       const { content, botResponseText, buttons } = await getResponse(sessionId, 'start_conversation');
@@ -75,7 +77,6 @@ export function Configurator({ initialMessage }: ConfiguratorProps) {
   const handleSendMessage = async (text: string, isHidden: boolean = false) => {
     if (!text.trim() || isBotTyping) return;
 
-    // Clear initial input once it's been sent
     if (initialInput) {
       setInitialInput(undefined);
     }
@@ -108,20 +109,20 @@ export function Configurator({ initialMessage }: ConfiguratorProps) {
       setIsBotTyping(false);
     }
   };
-
+  
   return (
-      <div className="h-full w-full flex flex-col md:flex-row">
-        <div className="h-full w-full md:w-1/2 bg-background">
-          <ConfigurationPanel content={dynamicContent} slides={ALL_SOLUTIONS} />
-        </div>
-        <div className="h-full w-full md:w-1/2 bg-secondary/30 md:border-l border-border">
-          <ChatPanel
-            messages={messages}
-            onSendMessage={handleSendMessage}
-            isBotTyping={isBotTyping}
-            initialInput={initialInput}
-          />
-        </div>
+    <div className="flex h-full w-full flex-col md:flex-row min-h-0 min-w-0">
+      <div className="h-full w-full md:w-1/2 bg-background min-h-0 min-w-0">
+        <ConfigurationPanel content={dynamicContent} slides={ALL_SOLUTIONS} />
       </div>
+      <div className="h-full w-full md:w-1/2 bg-secondary/30 md:border-l border-border min-h-0 min-w-0">
+        <ChatPanel
+          messages={messages}
+          onSendMessage={handleSendMessage}
+          isBotTyping={isBotTyping}
+          initialInput={initialInput}
+        />
+      </div>
+    </div>
   );
 }
