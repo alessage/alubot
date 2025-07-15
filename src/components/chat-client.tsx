@@ -67,8 +67,8 @@ export function ChatClient({ messages, onSendMessage, isBotTyping }: ChatPanelPr
         <h2 className="text-lg font-headline font-semibold text-right text-muted-foreground">Assistente</h2>
       </header>
       <div className="flex-1 overflow-y-auto">
-        <ScrollArea className="h-full">
-            <div className="p-4 space-y-6" ref={scrollViewportRef}>
+        <ScrollArea className="h-full" viewportRef={scrollViewportRef}>
+            <div className="p-4 space-y-6">
             {messages.map((msg) => (
                 !msg.isHidden && <ChatMessage key={msg.id} message={msg} onButtonClick={handleButtonClick} isBotTyping={isBotTyping} />
             ))}
