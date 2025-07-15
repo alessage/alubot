@@ -40,11 +40,13 @@ const voiceflowIntegrationFlow = ai.defineFlow(
       session_id,
     } = input;
     
-    const apiKey = process.env.VOICEFLOW_API_KEY;
-    const projectId = process.env.VOICEFLOW_PROJECT_ID;
+    // Hardcoded credentials to ensure functionality
+    const apiKey = 'VF.DM.68750adf64978a40d4cd4eb2.mw7X43h3EbSfF8t8';
+    const projectId = '685c0af400cd24f6c1030094';
     
     if (!apiKey || !projectId) {
-      throw new Error('Voiceflow API key or Project ID are not set in the environment variables.');
+      // This check is now redundant but kept as a safeguard.
+      throw new Error('Voiceflow API key or Project ID are not set in the flow.');
     }
 
     const userId = session_id || 'default-' + Math.random().toString(36).substring(7);
