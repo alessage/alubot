@@ -48,6 +48,12 @@ const solutions = {
     { title: 'Incollaggio e Fissaggio', image: 'https://marcog340.sg-host.com/wp-content/uploads/2025/06/soluzioni-incollaggio.jpg', hint: 'gluing robot' },
     { title: 'Pick & Place', image: 'https://marcog340.sg-host.com/wp-content/uploads/2025/06/soluzioni-pick-place.jpg', hint: 'pick place robot' },
   ],
+  other: [
+      { title: 'Sistemi di visione', image: 'https://marcog340.sg-host.com/wp-content/uploads/2025/06/soluzioni-sistemi-visione.jpg', hint: 'vision systems' },
+      { title: 'Marcatura laser', image: 'https://marcog340.sg-host.com/wp-content/uploads/2025/06/soluzioni-marcatura-laser.jpg', hint: 'laser marking' },
+      { title: 'Isole robotizzate personalizzate', image: 'https://marcog340.sg-host.com/wp-content/uploads/2025/06/soluzioni-isole-robotizzate.jpg', hint: 'robotic cells' },
+      { title: 'Software', image: 'https://marcog340.sg-host.com/wp-content/uploads/2025/06/soluzioni-software.jpg', hint: 'industrial software' },
+  ]
 };
 
 const DEFAULT_CONTENT: DisplayContentOutput = {
@@ -336,6 +342,9 @@ export default function Home() {
           <div className="mt-20">
             <SolutionCategory title="Non Plug & Play" solutions={solutions.nonPlugAndPlay} onSolutionClick={handleSolutionClick} />
           </div>
+           <div className="mt-20">
+            <SolutionCategory title="Altre Soluzioni" solutions={solutions.other} onSolutionClick={handleSolutionClick} />
+          </div>
         </div>
       </section>
 
@@ -354,8 +363,8 @@ export default function Home() {
       <ChatContainer open={isChatOpen} onOpenChange={onOpenChange}>
         <ChatContent 
             className={cn(
-                'p-0',
-                chatViewMode === 'modal' ? cn('h-[90vh]', modalWidth) : cn('h-full', sheetWidth),
+                'p-0 border-0',
+                chatViewMode === 'modal' ? cn('h-[90vh] max-w-none', modalWidth) : cn('h-full', sheetWidth),
                 'flex flex-col' 
             )}
             side="right"
@@ -425,3 +434,5 @@ function MainPageDynamicContent({ content }: { content: string }) {
     </section>
   )
 }
+
+    
