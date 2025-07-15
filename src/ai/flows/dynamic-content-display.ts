@@ -7,7 +7,7 @@
  *
  * - `displayContent`: Function to generate formatted HTML and chat responses.
  * - `DisplayContentInput`: Input type for the `displayContent` function.
- * - `DisplayContentOutput`: Output type for the `displayContent` function.
+ * - `DisplayContentOutput`: Output type for the `display-content` function.
  */
 
 import {ai} from '@/ai/genkit';
