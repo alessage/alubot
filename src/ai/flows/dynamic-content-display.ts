@@ -19,7 +19,7 @@ const DisplayContentInputSchema = z.object({
   voiceflowText: z.string().describe("The raw text response from Voiceflow."),
   voiceflowButtons: z.array(z.object({text: z.string(), payload: z.any()})).optional().describe("Buttons provided by Voiceflow."),
   displayInstruction: z.any().describe("A JSON object from Voiceflow with instructions on what to display in the chat panel (e.g., {type: 'image', url: '...'})."),
-  shouldCaptureLead: z.boolean().optional().describe("A flag from Voiceflow indicating if lead capture should be triggered."),
+  shouldCaptureLead: z.boolean().optional().describe("A flag from Voiceflow indicating if a lead capture form should be shown."),
 });
 export type DisplayContentInput = z.infer<typeof DisplayContentInputSchema>;
 
@@ -84,7 +84,7 @@ Your ONLY task is to act as a creative layer on top of a primary chatbot (Voicef
 **CURRENT REQUEST:**
 - **User Input:** "{{userInput}}"
 - **Voiceflow Raw Text:** "{{voiceflowText}}"
-- **Voiceflow Display Instruction:** {{{jsonStringify displayInstruction}}}
+- **Voiceflow Display Instruction (as JSON string):** {{{displayInstruction}}}
 - **Voiceflow Should Capture Lead Flag:** {{shouldCaptureLead}}
 
 Generate your formatted output now based *strictly* on these instructions.
@@ -98,12 +98,12 @@ const displayContentFlow = ai.defineFlow(
     outputSchema: DisplayContentOutputSchema,
   },
   async (input) => {
-    // The core logic is now just a single call to the prompt.
-    // The prompt is responsible for correctly interpreting the displayInstruction.
+    // Helper to safely stringify the instruction for the prompt
+    const displayInstructionString = JSON.stringify(input.displayInstruction || {}, null, 2);
+
     const { output } = await displayContentPrompt({
-        ...input,
-        // Helper to safely stringify the instruction for the prompt
-        displayInstruction: JSON.stringify(input.displayInstruction || {}, null, 2)
+      ...input,
+      displayInstruction: displayInstructionString,
     });
     
     // Ensure the output is not null before returning.
@@ -121,7 +121,6 @@ const displayContentFlow = ai.defineFlow(
         output.slideNumber = instruction.slideNumber;
     }
     output.shouldCaptureLead = input.shouldCaptureLead || output.shouldCaptureLead || false;
-
 
     return output;
   }
