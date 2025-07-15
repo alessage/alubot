@@ -32,7 +32,7 @@ export function ConfigurationPanel({ content, slides }: ConfigurationPanelProps)
               {slides.map((slide, index) => (
                 <CarouselItem key={index}>
                   <div className="p-1 h-full">
-                    <Card className="h-full flex flex-col justify-center items-center overflow-hidden shadow-2xl rounded-2xl border-2 border-primary/10">
+                    <Card className="h-full flex flex-col justify-center items-center overflow-hidden shadow-2xl rounded-2xl border-none">
                       <CardContent className="relative w-full h-full flex flex-col justify-end p-8">
                         <Image src={slide.image} alt={slide.title} fill objectFit="cover" className="z-0" data-ai-hint={slide.hint} />
                         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent z-10"></div>
@@ -52,7 +52,7 @@ export function ConfigurationPanel({ content, slides }: ConfigurationPanelProps)
         );
       case 'image':
         return content.contentUrl && (
-          <Card className="h-full w-full flex flex-col justify-center items-center overflow-hidden shadow-2xl rounded-2xl border-2 border-primary/10">
+          <Card className="h-full w-full flex flex-col justify-center items-center overflow-hidden shadow-2xl rounded-2xl border-none">
             <div className="relative w-full h-full">
                 <Image src={content.contentUrl} alt={content.contentText || 'Contenuto dinamico'} fill objectFit="cover" data-ai-hint="industrial machinery"/>
                 {content.contentText && <div className="absolute bottom-0 left-0 right-0 p-8 bg-gradient-to-t from-black/80 to-transparent"><p className="text-white text-lg font-semibold drop-shadow-md">{content.contentText}</p></div>}
@@ -61,7 +61,7 @@ export function ConfigurationPanel({ content, slides }: ConfigurationPanelProps)
         );
       case 'video':
         return content.contentUrl && (
-           <Card className="h-full w-full flex flex-col justify-center items-center overflow-hidden shadow-2xl rounded-2xl border-2 border-primary/10 aspect-video">
+           <Card className="h-full w-full flex flex-col justify-center items-center overflow-hidden shadow-2xl rounded-2xl border-none aspect-video">
              <iframe
                className="w-full h-full"
                src={content.contentUrl}
@@ -73,7 +73,7 @@ export function ConfigurationPanel({ content, slides }: ConfigurationPanelProps)
         );
       case 'html':
         return content.contentText && (
-            <Card className="h-full w-full overflow-y-auto shadow-2xl rounded-2xl border-2 border-primary/10">
+            <Card className="h-full w-full overflow-y-auto shadow-2xl rounded-2xl border-none">
                 <CardContent className="p-8">
                    <div className="prose prose-lg max-w-none" dangerouslySetInnerHTML={{ __html: content.contentText }} />
                 </CardContent>

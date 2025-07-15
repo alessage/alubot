@@ -66,7 +66,7 @@ export function ChatClient({ messages, onSendMessage, isBotTyping }: ChatPanelPr
         <AlumotionLogo className="h-8 w-auto"/>
         <h2 className="text-lg font-headline font-semibold text-right text-muted-foreground">Assistente</h2>
       </header>
-      <div className="flex-1 overflow-y-auto">
+      <div className="flex-1 min-h-0">
         <ScrollArea className="h-full" viewportRef={scrollViewportRef}>
             <div className="p-4 space-y-6">
             {messages.map((msg) => (

@@ -39,16 +39,6 @@ export function Configurator({ initialMessage }: ConfiguratorProps) {
     
     const firstMessage = initialMessage || 'start_conversation';
     
-    // If there is an initial message, we add a hidden message to the chat
-    // to represent the user's initial action, but we don't display it.
-    // The first visible message will be the bot's response.
-    if (initialMessage) {
-        const userMessage: Message = { id: genId(), sender: 'user', text: firstMessage, isHidden: true };
-        setMessages([userMessage]);
-    } else {
-        setMessages([]); // Start with a clean slate if no initial message
-    }
-
     try {
       const { content, botResponseText, buttons } = await getResponse(newSessionId, firstMessage);
       
@@ -60,9 +50,14 @@ export function Configurator({ initialMessage }: ConfiguratorProps) {
         shouldCaptureLead: content.shouldCaptureLead,
       };
       
-      // We add only the bot's response. If there was a hidden user message,
-      // it gets included here. Otherwise, it's the first message.
-      setMessages(prev => [...prev, welcomeMessage]);
+      const initialMessages: Message[] = [];
+      if (initialMessage) {
+        // This is a hidden message to represent the user's action, but it's not displayed.
+        initialMessages.push({ id: genId(), sender: 'user', text: firstMessage, isHidden: true });
+      }
+      initialMessages.push(welcomeMessage);
+
+      setMessages(initialMessages);
       setDynamicContent(content);
 
     } catch (error) {
