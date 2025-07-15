@@ -5,9 +5,6 @@ import { displayContent, type DisplayContentOutput } from "@/ai/flows/dynamic-co
 import type { ChoiceButton } from '@/lib/types';
 import { z } from 'zod';
 
-const voiceflowApiKey = process.env.VOICEFLOW_API_KEY;
-const voiceflowProjectId = process.env.VOICEFLOW_PROJECT_ID;
-
 type VoiceflowResponse = {
   sessionId: string;
   botResponseText: string;
@@ -24,23 +21,10 @@ export async function getResponse(
 ): Promise<VoiceflowResponse> {
   console.log("Tentativo di connessione a Voiceflow...");
   console.log("Session ID:", sessionId);
-  console.log("Project ID in uso:", voiceflowProjectId ? 'Sì' : 'No');
-
-  if (!voiceflowApiKey || !voiceflowProjectId) {
-    console.error('La chiave API o l\'ID Progetto di Voiceflow non sono impostati nelle variabili d\'ambiente.');
-    const errorText = 'Il chatbot non è configurato. Si prega di contattare il supporto.';
-    return {
-      sessionId,
-      botResponseText: errorText,
-      buttons: [],
-      content: { contentType: 'text', contentText: errorText, chatResponse: errorText },
-    };
-  }
 
   try {
+    // The Genkit flow now handles API keys internally.
     const voiceflowResult = await voiceflowIntegration({
-      api_key: voiceflowApiKey,
-      project_id: voiceflowProjectId,
       user_message: message,
       session_id: sessionId,
     });
@@ -106,7 +90,7 @@ export async function getResponse(
       content: contentResult,
     };
   } catch (error) {
-    console.error("Errore durante la chiamata API a Voiceflow:", error);
+    console.error("Errore durante la chiamata API a Voiceflow o Genkit:", error);
     const errorText = "Sto riscontrando problemi a connettermi ai miei servizi. Riprova tra qualche istante.";
     return {
       sessionId,

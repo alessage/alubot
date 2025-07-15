@@ -12,8 +12,6 @@ import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
 const VoiceflowIntegrationInputSchema = z.object({
-  api_key: z.string().describe('The API key for Voiceflow.'),
-  project_id: z.string().describe('The Project ID for Voiceflow project.'),
   user_message: z.string().describe('The user message to send to Voiceflow.'),
   session_id: z.string().optional().describe('The session ID to maintain conversation state.'),
 });
@@ -39,12 +37,18 @@ const voiceflowIntegrationFlow = ai.defineFlow(
   },
   async input => {
     const {
-      api_key,
-      project_id,
       user_message,
       session_id,
     } = input;
     
+    // API keys are now handled directly within the Genkit flow context.
+    const apiKey = process.env.VOICEFLOW_API_KEY;
+    const projectId = process.env.VOICEFLOW_PROJECT_ID;
+
+    if (!apiKey || !projectId) {
+      throw new Error('Voiceflow API key or Project ID are not set in environment variables.');
+    }
+
     const userId = session_id || 'default-' + Math.random().toString(36).substring(7);
 
     // Call Voiceflow API
@@ -52,7 +56,7 @@ const voiceflowIntegrationFlow = ai.defineFlow(
       {
         method: 'POST',
         headers: {
-          'Authorization': `${api_key}`,
+          'Authorization': `${apiKey}`,
           'Content-Type': 'application/json',
           'versionID': 'production'
         },
@@ -69,6 +73,12 @@ const voiceflowIntegrationFlow = ai.defineFlow(
         }),
       });
 
+    if (!response.ok) {
+        const errorBody = await response.text();
+        console.error(`Voiceflow API error (${response.status}): ${errorBody}`);
+        throw new Error(`Voiceflow API request failed with status ${response.status}`);
+    }
+      
     const data = await response.json();
     
     return {
