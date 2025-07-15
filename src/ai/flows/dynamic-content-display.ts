@@ -11,7 +11,6 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
-import type { ChoiceButton } from '@/lib/types';
 
 // The input now takes explicit instructions from Voiceflow
 const DisplayContentInputSchema = z.object({
@@ -45,17 +44,18 @@ const displayContentPrompt = ai.definePrompt({
   input: {schema: DisplayContentInputSchema},
   output: {schema: DisplayContentOutputSchema},
   prompt: `You are an AI assistant for Alumotion, an industrial automation company.
-Your task is to act as a creative layer on top of a primary chatbot (Voiceflow). You will receive raw data and instructions from Voiceflow and must format it into a polished, user-friendly experience.
+Your ONLY task is to act as a creative layer on top of a primary chatbot (Voiceflow). You will receive raw data and instructions from Voiceflow and must format it into a polished, user-friendly experience.
 
 **Your responsibilities:**
-1.  **Generate a Conversational Chat Response:** Take the raw text from Voiceflow ('voiceflowText') and transform it into a friendly, natural-sounding message in ITALIAN for the chat bubble ('chatResponse'). Do NOT just repeat the text; make it engaging.
+1.  **Generate a Conversational Chat Response:** Take the raw text from Voiceflow ('voiceflowText') and transform it into a friendly, natural-sounding message in ITALIAN for the chat bubble ('chatResponse'). Do NOT just repeat the text; make it engaging and conversational.
 2.  **Prepare the Main Panel Content:** Based on the 'displayInstruction' JSON object from Voiceflow, determine the content for the main display panel.
     - If the instruction is to show an image, video, or slide, set 'contentType', 'contentUrl', and 'slideNumber' accordingly.
     - If the instruction provides HTML content, set 'contentType' to 'html' and pass the HTML to 'contentText'.
+    - If the instruction is just text, you can create a simple text display, but prioritize visual content when instructed.
     - Generate a descriptive 'contentText' for images or videos when one isn't provided.
 3.  **Handle Lead Capture:** If 'shouldCaptureLead' is true, set the 'shouldCaptureLead' field in your output to true.
 
-**Key Rule:** DO NOT invent information or decide the conversation topic. Your knowledge is limited to the instructions provided by Voiceflow. Your job is presentation and formatting ONLY.
+**ABSOLUTE KEY RULE:** DO NOT invent information or decide the conversation topic. Your knowledge is limited to the instructions provided by Voiceflow. Your job is ONLY presentation and formatting. You must follow the 'displayInstruction' precisely.
 
 ---
 **Example Scenario:**
@@ -84,9 +84,9 @@ Your task is to act as a creative layer on top of a primary chatbot (Voiceflow).
 - **User Input:** "{{userInput}}"
 - **Voiceflow Raw Text:** "{{voiceflowText}}"
 - **Voiceflow Display Instruction:** {{{jsonStringify displayInstruction}}}
-- **Voiceflow Should Capture Lead:** {{shouldCaptureLead}}
+- **Voiceflow Should Capture Lead Flag:** {{shouldCaptureLead}}
 
-Generate your formatted output now.
+Generate your formatted output now based *strictly* on these instructions.
 `,
 });
 
@@ -102,7 +102,7 @@ const displayContentFlow = ai.defineFlow(
     const { output } = await displayContentPrompt({
         ...input,
         // Helper to safely stringify the instruction for the prompt
-        displayInstruction: JSON.stringify(input.displayInstruction, null, 2)
+        displayInstruction: JSON.stringify(input.displayInstruction || {}, null, 2)
     });
     
     // Ensure the output is not null before returning.
@@ -110,16 +110,16 @@ const displayContentFlow = ai.defineFlow(
       throw new Error("Genkit flow failed to generate an output.");
     }
 
-    // Map the instruction directly to the output if the LLM fails to do so.
-    // This is a fallback to make the system more robust.
-    const instruction = input.displayInstruction;
-    if (instruction) {
-        if(instruction.type && !output.contentType) output.contentType = instruction.type;
-        if(instruction.url && !output.contentUrl) output.contentUrl = instruction.url;
-        if(instruction.html && !output.contentText) output.contentText = instruction.html;
-        if(typeof instruction.slideNumber === 'number' && !output.slideNumber) output.slideNumber = instruction.slideNumber;
+    // This is a robust fallback. If the LLM fails to correctly populate the fields
+    // based on the instruction, we do it manually to ensure Voiceflow's command is respected.
+    const instruction = input.displayInstruction || {};
+    output.contentType = instruction.type || output.contentType || 'text';
+    output.contentUrl = instruction.url || output.contentUrl;
+    output.contentText = instruction.html || instruction.text || output.contentText;
+    if (typeof instruction.slideNumber === 'number') {
+        output.slideNumber = instruction.slideNumber;
     }
-    output.shouldCaptureLead = input.shouldCaptureLead;
+    output.shouldCaptureLead = input.shouldCaptureLead || output.shouldCaptureLead || false;
 
 
     return output;

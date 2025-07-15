@@ -19,7 +19,7 @@ export async function getResponse(
   sessionId: string,
   message: string
 ): Promise<VoiceflowResponse> {
-  console.log("Tentativo di connessione a Voiceflow...");
+  console.log("Attempting to connect to Voiceflow...");
   console.log("Session ID:", sessionId);
 
   try {
@@ -29,7 +29,7 @@ export async function getResponse(
       session_id: sessionId,
     });
 
-    console.log("Risposta API Voiceflow:", JSON.stringify(voiceflowResult.response, null, 2));
+    console.log("Voiceflow API Response:", JSON.stringify(voiceflowResult.response, null, 2));
 
     const trace = voiceflowResult.response;
     let buttons: ChoiceButton[] = [];
@@ -51,11 +51,17 @@ export async function getResponse(
           }));
         }
         // Look for a custom code payload or a variable with display instructions
-        if ((t.type === 'code' && t.payload?.display) || t.payload?.variables?.display) {
+        if ((t.type === 'code' && t.payload?.display) || (t.payload?.variables?.display)) {
             try {
-                displayInstruction = t.payload.display || JSON.parse(t.payload.variables.display);
+                const displayVar = t.payload.display || t.payload.variables.display;
+                if (typeof displayVar === 'string') {
+                    displayInstruction = JSON.parse(displayVar);
+                } else {
+                    displayInstruction = displayVar;
+                }
             } catch (e) {
                 console.error("Failed to parse display instruction from Voiceflow:", e);
+                // Keep default display instruction
             }
         }
         if (t.type === 'stream' && t.payload?.src) {
@@ -90,7 +96,7 @@ export async function getResponse(
       content: contentResult,
     };
   } catch (error) {
-    console.error("Errore durante la chiamata API a Voiceflow o Genkit:", error);
+    console.error("Error during API call to Voiceflow or Genkit:", error);
     const errorText = "Sto riscontrando problemi a connettermi ai miei servizi. Riprova tra qualche istante.";
     return {
       sessionId,
@@ -114,7 +120,7 @@ export async function submitLead(data: z.infer<typeof leadSchema>) {
     return { success: false, error: parsed.error.flatten() };
   }
 
-  console.log("Lead Inviato:", parsed.data);
-  // In un'applicazione reale, invieresti questi dati a un CRM, database o endpoint API.
+  console.log("Lead Submitted:", parsed.data);
+  // In a real application, you would send this data to a CRM, database, or API endpoint.
   return { success: true };
 }
