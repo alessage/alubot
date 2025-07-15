@@ -1,4 +1,3 @@
-
 'use client';
 
 import type { DisplayContentOutput } from "@/ai/flows/dynamic-content-display";
@@ -14,16 +13,30 @@ interface ConfigurationPanelProps {
   slides: Slide[];
 }
 
-export function ConfigurationPanel({ content, slides }: ConfigurationPanelProps) {
-  const [api, setApi] = React.useState<CarouselApi>()
- 
-  React.useEffect(() => {
-    if (api && content.contentType === 'slide' && typeof content.slideNumber === 'number') {
-      api.scrollTo(content.slideNumber, false)
-    }
-  }, [api, content])
+const DefaultContent = () => (
+    <Card className="h-full w-full overflow-y-auto shadow-xl rounded-2xl border-border/50">
+        <CardContent className="p-8">
+            <AlumotionLogo className="h-12 w-auto mb-6" />
+            <CardTitle className="font-headline text-2xl mb-2">Configuratore Conversazionale</CardTitle>
+            <CardDescription className="text-base mb-6">
+                Interagisci con il nostro assistente AI nel pannello di chat per scoprire e configurare la soluzione di automazione perfetta per le tue esigenze.
+                <br/><br/>
+                Il nostro assistente è pronto ad aiutarti!
+            </CardDescription>
+            <div className="aspect-video rounded-lg overflow-hidden border">
+                    <iframe
+                    className="w-full h-full"
+                    src="https://www.youtube.com/embed/KW-qlTdpHbE"
+                    title="Video Alumotion di Benvenuto"
+                    allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                    ></iframe>
+            </div>
+        </CardContent>
+    </Card>
+);
 
-  const renderContent = () => {
+const PrimaryContent = ({ content, slides, setApi }: { content: DisplayContentOutput, slides: Slide[], setApi: (api: CarouselApi) => void }) => {
     switch (content.contentType) {
       case 'slide':
         return (
@@ -80,35 +93,36 @@ export function ConfigurationPanel({ content, slides }: ConfigurationPanelProps)
             </Card>
         );
       default:
-        // Default content with text and video below
-        return (
-           <Card className="h-full w-full overflow-y-auto shadow-xl rounded-2xl border-border/50">
-                <CardContent className="p-8">
-                    <AlumotionLogo className="h-12 w-auto mb-6" />
-                    <CardTitle className="font-headline text-2xl mb-2">Configuratore Conversazionale</CardTitle>
-                    <CardDescription className="text-base mb-6">
-                        Interagisci con il nostro assistente AI nel pannello di chat per scoprire e configurare la soluzione di automazione perfetta per le tue esigenze.
-                        <br/><br/>
-                        Il nostro assistente è pronto ad aiutarti!
-                    </CardDescription>
-                    <div className="aspect-video rounded-lg overflow-hidden border">
-                         <iframe
-                           className="w-full h-full"
-                           src="https://www.youtube.com/embed/KW-qlTdpHbE"
-                           title="Video Alumotion di Benvenuto"
-                           allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                           allowFullScreen
-                         ></iframe>
-                    </div>
-                </CardContent>
-            </Card>
-        );
+        return <DefaultContent />;
     }
-  };
+}
+
+
+export function ConfigurationPanel({ content, slides }: ConfigurationPanelProps) {
+  const [api, setApi] = React.useState<CarouselApi>()
+ 
+  React.useEffect(() => {
+    if (api && content.contentType === 'slide' && typeof content.slideNumber === 'number') {
+      api.scrollTo(content.slideNumber, false)
+    }
+  }, [api, content])
   
+  const showDefaultContent = content.contentType === 'text' && !content.contextualContent;
+
   return (
     <div className="w-full h-full flex flex-col items-center justify-center animate-fade-in bg-background p-1">
-      {renderContent()}
+      <div className="flex-1 min-h-0 w-full">
+         {showDefaultContent ? <DefaultContent /> : <PrimaryContent content={content} slides={slides} setApi={setApi} />}
+      </div>
+      {content.contextualContent && (
+        <div className="flex-shrink-0 w-full border-t mt-1 pt-1 max-h-[450px] overflow-y-auto">
+             <Card className="shadow-none border-border/50">
+                <CardContent className="p-4">
+                  <div className="prose prose-sm max-w-none" dangerouslySetInnerHTML={{ __html: content.contextualContent }} />
+                </CardContent>
+            </Card>
+        </div>
+      )}
     </div>
   )
 }
