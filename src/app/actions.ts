@@ -1,8 +1,8 @@
 'use server';
 
 import { voiceflowIntegration } from '@/ai/flows/voiceflow-integration';
-import type { ChoiceButton } from '@/lib/types';
-import type { DisplayContentOutput } from '@/lib/types'; // Updated type import
+import { displayContent } from '@/ai/flows/dynamic-content-display';
+import type { ChoiceButton, DisplayContentOutput } from '@/lib/types';
 import { z } from 'zod';
 
 type VoiceflowResponse = {
@@ -14,10 +14,11 @@ type VoiceflowResponse = {
 
 export async function getResponse(
   sessionId: string,
-  message: string
+  message: string,
+  isAgentMode: boolean
 ): Promise<VoiceflowResponse> {
   console.log('--- Inizio getResponse ---');
-  console.log('Session ID:', sessionId, 'Messaggio:', message);
+  console.log('Session ID:', sessionId, 'Messaggio:', message, 'Agent Mode:', isAgentMode);
 
   try {
     const voiceflowResult = await voiceflowIntegration({
@@ -65,17 +66,37 @@ export async function getResponse(
       textResponse = "Ho ricevuto la tua richiesta, ma non ho un testo da mostrare. Prova a chiedere altro.";
     }
 
-    // Costruiamo l'output direttamente
+    // SE l'agent mode è attivo, usiamo il flow di Genkit per il layer creativo
+    if (isAgentMode) {
+        const genkitContent = await displayContent({
+            userInput: message,
+            voiceflowText: textResponse,
+            voiceflowButtons: buttons,
+            displayInstruction: displayInstruction,
+            shouldCaptureLead: shouldCaptureLead
+        });
+        
+        console.log('--- Contenuto da Genkit ---', genkitContent);
+        
+        return {
+            sessionId: voiceflowResult.session_id,
+            botResponseText: genkitContent.chatResponse,
+            buttons,
+            content: genkitContent,
+        };
+    }
+
+    // ALTRIMENTI, costruiamo l'output direttamente come prima
     const content: DisplayContentOutput = {
       contentType: displayInstruction.type || 'text',
       contentUrl: displayInstruction.url,
       contentText: displayInstruction.html || displayInstruction.text,
       slideNumber: typeof displayInstruction.slideNumber === 'number' ? displayInstruction.slideNumber : undefined,
       shouldCaptureLead: shouldCaptureLead,
-      chatResponse: textResponse, // Usiamo il testo di Voiceflow direttamente
+      chatResponse: textResponse,
     };
     
-    console.log('--- Contenuto finale ---', content);
+    console.log('--- Contenuto finale (No Agent Mode) ---', content);
 
     return {
       sessionId: voiceflowResult.session_id,

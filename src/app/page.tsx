@@ -58,7 +58,7 @@ const DEFAULT_CONTENT: DisplayContentOutput = {
 const genId = () => Date.now().toString(36) + Math.random().toString(36).substring(2);
 
 type ChatViewMode = 'modal' | 'sheet';
-type SheetWidth = 'w-1/2' | 'w-3/4';
+type SheetWidth = 'w-1/2' | 'w-3/4' | 'w-1/3';
 
 export default function Home() {
   const [isChatOpen, setIsChatOpen] = useState(false);
@@ -66,8 +66,8 @@ export default function Home() {
   
   // State for user-selectable options
   const [chatViewMode, setChatViewMode] = useState<ChatViewMode>('modal');
-  const [isPersistenceEnabled, setIsPersistenceEnabled] = useState(false);
-  const [isAgentModeEnabled, setIsAgentModeEnabled] = useState(false);
+  const [isPersistenceEnabled, setIsPersistenceEnabled] = useState(true);
+  const [isAgentModeEnabled, setIsAgentModeEnabled] = useState(true);
   const [sheetWidth, setSheetWidth] = useState<SheetWidth>('w-1/2');
   
   // State lifted up from Configurator
@@ -77,7 +77,7 @@ export default function Home() {
   // Use the persistent chat hook
   const { messages, sessionId, setMessages } = usePersistentChat(isPersistenceEnabled);
 
-  const configuratorKey = `${isPersistenceEnabled}-${isAgentModeEnabled}`;
+  const configuratorKey = `${isPersistenceEnabled}-${isAgentModeEnabled}-${chatViewMode}-${sheetWidth}`;
 
   const openChat = (message: string | null) => {
     setInitialMessage(message);
@@ -92,7 +92,7 @@ export default function Home() {
     setIsBotTyping(true);
 
     try {
-      const { content, botResponseText, buttons } = await getResponse(sessionId, text);
+      const { content, botResponseText, buttons } = await getResponse(sessionId, text, isAgentModeEnabled);
       
       const botMessage: Message = {
         id: genId(),
@@ -114,7 +114,7 @@ export default function Home() {
     } finally {
       setIsBotTyping(false);
     }
-  }, [sessionId, setMessages]);
+  }, [sessionId, setMessages, isAgentModeEnabled]);
 
 
   useEffect(() => {
@@ -196,9 +196,13 @@ export default function Home() {
                                     <Label className="text-xs text-muted-foreground">Larghezza Pannello</Label>
                                     <RadioGroup
                                         defaultValue={sheetWidth}
-                                        onValueChange={(value: SheetWidth) => setSheetWidth(value)}
+                                        onValueChange={(value) => setSheetWidth(value as SheetWidth)}
                                         className="flex gap-4"
                                     >
+                                        <div className="flex items-center space-x-2">
+                                            <RadioGroupItem value="w-1/3" id="w-1/3" />
+                                            <Label htmlFor="w-1/3" className="text-sm font-normal">33%</Label>
+                                        </div>
                                         <div className="flex items-center space-x-2">
                                             <RadioGroupItem value="w-1/2" id="w-1/2" />
                                             <Label htmlFor="w-1/2" className="text-sm font-normal">50%</Label>
@@ -303,7 +307,8 @@ export default function Home() {
         <ChatContent 
             className={cn(
                 'p-0',
-                chatViewMode === 'modal' ? 'h-[90vh] max-w-7xl w-full' : cn('h-full', sheetWidth)
+                chatViewMode === 'modal' ? 'h-[90vh] max-w-4xl' : cn('h-full', sheetWidth),
+                'flex flex-col' 
             )}
             side="right"
         >
