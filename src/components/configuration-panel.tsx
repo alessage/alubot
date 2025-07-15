@@ -1,3 +1,4 @@
+
 'use client';
 
 import type { DisplayContentOutput } from "@/ai/flows/dynamic-content-display";
@@ -6,7 +7,7 @@ import Image from "next/image";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious, type CarouselApi } from "@/components/ui/carousel";
 import React from "react";
-import { AlumotionLogo } from "../logo";
+import { AlumotionLogo } from "@/components/logo";
 
 interface ConfigurationPanelProps {
   content: DisplayContentOutput;
