@@ -106,7 +106,7 @@ export async function getResponse(
       contentType: displayInstruction.type || 'text',
       contentUrl: displayInstruction.url,
       contentText: displayInstruction.html || displayInstruction.text,
-      slideNumber: typeof display.slideNumber === 'number' ? display.slideNumber : undefined,
+      slideNumber: typeof displayInstruction.slideNumber === 'number' ? displayInstruction.slideNumber : undefined,
       shouldCaptureLead: shouldCaptureLead,
       chatResponse: textResponse,
       configuration: configuration,
