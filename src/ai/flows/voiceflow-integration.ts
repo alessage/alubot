@@ -14,6 +14,8 @@ import {z} from 'genkit';
 const VoiceflowIntegrationInputSchema = z.object({
   user_message: z.string().describe('The user message to send to Voiceflow.'),
   session_id: z.string().optional().describe('The session ID to maintain conversation state.'),
+  apiKey: z.string().describe('The Voiceflow API Key.'),
+  projectId: z.string().describe('The Voiceflow Project ID.')
 });
 
 export type VoiceflowIntegrationInput = z.infer<typeof VoiceflowIntegrationInputSchema>;
@@ -39,14 +41,12 @@ const voiceflowIntegrationFlow = ai.defineFlow(
     const {
       user_message,
       session_id,
+      apiKey,
+      projectId
     } = input;
     
-    // API keys are now handled directly within the Genkit flow context.
-    const apiKey = process.env.VOICEFLOW_API_KEY;
-    const projectId = process.env.VOICEFLOW_PROJECT_ID;
-
-    if (!apiKey || !projectId || apiKey === 'INSERISCI_LA_TUA_CHIAVE_API_QUI' || projectId === 'INSERISCI_IL_TUO_PROJECT_ID_QUI') {
-      throw new Error('Voiceflow API key or Project ID are not set in environment variables.');
+    if (!apiKey || !projectId || apiKey.includes('INSERISCI') || projectId.includes('INSERISCI')) {
+      throw new Error('Voiceflow API key or Project ID are not set correctly.');
     }
 
     const userId = session_id || 'default-' + Math.random().toString(36).substring(7);

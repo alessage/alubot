@@ -23,10 +23,20 @@ export async function getResponse(
   console.log("Session ID:", sessionId);
 
   try {
-    // The Genkit flow now handles API keys internally.
+    const voiceflowApiKey = process.env.VOICEFLOW_API_KEY;
+    const voiceflowProjectId = process.env.VOICEFLOW_PROJECT_ID;
+
+    if (!voiceflowApiKey || !voiceflowProjectId || voiceflowApiKey.includes('INSERISCI') || voiceflowProjectId.includes('INSERISCI')) {
+      console.error("Voiceflow API Key or Project ID are not configured in next.config.ts");
+      throw new Error("Voiceflow credentials not configured.");
+    }
+
+    // Pass credentials explicitly to the Genkit flow
     const voiceflowResult = await voiceflowIntegration({
       user_message: message,
       session_id: sessionId,
+      apiKey: voiceflowApiKey,
+      projectId: voiceflowProjectId,
     });
 
     console.log("Voiceflow API Response:", JSON.stringify(voiceflowResult.response, null, 2));
