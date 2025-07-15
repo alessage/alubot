@@ -76,7 +76,7 @@ export function ChatPanel({ messages, onSendMessage, isBotTyping, initialInput }
     <div className="flex flex-col h-full bg-secondary/30">
       <header className="p-4 border-b border-border bg-card flex items-center justify-between shadow-sm flex-shrink-0">
         <AlumotionLogo className="h-8 w-auto"/>
-        <h2 className="text-lg font-headline font-semibold text-right text-muted-foreground">Assistente</h2>
+        <h2 className="text-lg font-headline font-semibold text-right text-muted-foreground">Assistente Smart</h2>
       </header>
       
       <div className="flex-1 min-h-0 overflow-y-auto" ref={messagesContainerRef}>
