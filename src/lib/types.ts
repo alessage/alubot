@@ -19,3 +19,14 @@ export type Slide = {
   description: string;
   hint: string;
 };
+
+// Questo tipo ora definisce l'output che il frontend si aspetta.
+// Viene costruito direttamente nella Server Action.
+export type DisplayContentOutput = {
+  contentType: 'text' | 'image' | 'video' | 'slide' | 'html';
+  contentUrl?: string;
+  contentText?: string;
+  slideNumber?: number;
+  shouldCaptureLead?: boolean;
+  chatResponse: string; // La risposta testuale da mostrare nella chat
+};

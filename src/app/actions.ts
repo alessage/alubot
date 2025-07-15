@@ -1,8 +1,8 @@
 'use server';
 
 import { voiceflowIntegration } from '@/ai/flows/voiceflow-integration';
-import { displayContent, type DisplayContentOutput } from "@/ai/flows/dynamic-content-display";
 import type { ChoiceButton } from '@/lib/types';
+import type { DisplayContentOutput } from '@/lib/types'; // Updated type import
 import { z } from 'zod';
 
 type VoiceflowResponse = {
@@ -16,8 +16,8 @@ export async function getResponse(
   sessionId: string,
   message: string
 ): Promise<VoiceflowResponse> {
-  console.log("Attempting to connect to Voiceflow...");
-  console.log("Session ID:", sessionId);
+  console.log('--- Inizio getResponse ---');
+  console.log('Session ID:', sessionId, 'Messaggio:', message);
 
   try {
     const voiceflowResult = await voiceflowIntegration({
@@ -25,67 +25,67 @@ export async function getResponse(
       session_id: sessionId,
     });
 
-    console.log("Voiceflow API Response:", JSON.stringify(voiceflowResult.response, null, 2));
+    console.log('Risposta da Voiceflow:', JSON.stringify(voiceflowResult.response, null, 2));
 
     const trace = voiceflowResult.response;
-    let buttons: ChoiceButton[] = [];
     let textResponse = '';
-    let displayInstruction: any = { type: 'text' }; // Default instruction
+    let buttons: ChoiceButton[] = [];
+    let displayInstruction: any = { type: 'text' }; 
     let shouldCaptureLead = false;
 
     if (Array.isArray(trace)) {
-      for (const t of trace) {
-        if (t.type === 'text' && t.payload?.message) {
-          textResponse += t.payload.message + '\n';
+      for (const item of trace) {
+        if (item.type === 'text') {
+          textResponse += (item.payload?.message || '') + '\n';
         }
-        if (t.type === 'choice' && t.payload?.buttons) {
-          buttons = t.payload.buttons.map((btn: any) => ({
+        if (item.type === 'choice') {
+          buttons = (item.payload?.buttons || []).map((btn: any) => ({
             text: btn.name,
             payload: btn.request.payload,
           }));
         }
-        
-        // Robustly find the 'display' variable, whether it's in a code step or set via a variable.
-        const displayVarSource = t.payload?.display || t.payload?.variables?.display;
-        if (displayVarSource) {
-            try {
-                // Check if it's a string that needs parsing or already a JSON object
-                if (typeof displayVarSource === 'string') {
-                    displayInstruction = JSON.parse(displayVarSource);
-                } else {
-                    displayInstruction = displayVarSource;
-                }
-            } catch (e) {
-                console.error("Failed to parse 'display' instruction from Voiceflow payload:", t.payload, e);
-            }
-        }
-
-        if(t.payload?.variables?.shouldCaptureLead === true) {
-          shouldCaptureLead = true;
+        if (item.type === 'setV2') {
+           if (item.payload?.display) {
+             try {
+                displayInstruction = JSON.parse(item.payload.display);
+             } catch(e) {
+                console.error("Errore nel parsing di 'display'", e);
+                displayInstruction = { type: 'text' };
+             }
+           }
+           if (item.payload?.shouldCaptureLead === true) {
+             shouldCaptureLead = true;
+           }
         }
       }
     }
     
     textResponse = textResponse.trim();
+    if (!textResponse) {
+      textResponse = "Ho ricevuto la tua richiesta, ma non ho un testo da mostrare. Prova a chiedere altro.";
+    }
 
-    const contentResult = await displayContent({
-      voiceflowText: textResponse,
-      voiceflowButtons: buttons,
-      displayInstruction: displayInstruction,
-      userInput: message,
-      shouldCaptureLead: shouldCaptureLead
-    });
-
-    const botResponseText = contentResult.chatResponse;
+    // Costruiamo l'output direttamente
+    const content: DisplayContentOutput = {
+      contentType: displayInstruction.type || 'text',
+      contentUrl: displayInstruction.url,
+      contentText: displayInstruction.html || displayInstruction.text,
+      slideNumber: typeof displayInstruction.slideNumber === 'number' ? displayInstruction.slideNumber : undefined,
+      shouldCaptureLead: shouldCaptureLead,
+      chatResponse: textResponse, // Usiamo il testo di Voiceflow direttamente
+    };
+    
+    console.log('--- Contenuto finale ---', content);
 
     return {
       sessionId: voiceflowResult.session_id,
-      botResponseText,
+      botResponseText: content.chatResponse,
       buttons,
-      content: contentResult,
+      content,
     };
+
   } catch (error) {
-    console.error("Error during API call to Voiceflow or Genkit:", error);
+    console.error("ERRORE CRITICO in getResponse:", error);
     const errorText = "Sto riscontrando problemi a connettermi ai miei servizi. Riprova tra qualche istante.";
     return {
       sessionId,

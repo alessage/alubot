@@ -3,10 +3,10 @@
 import { useState, useEffect, useCallback } from 'react';
 import { ChatPanel } from '@/components/chat-panel';
 import { ConfigurationPanel } from '@/components/configuration-panel';
-import type { Message, Slide } from '@/lib/types';
+import type { Message, Slide, DisplayContentOutput } from '@/lib/types';
 import { getResponse } from '@/app/actions';
 import { Card } from './ui/card';
-import type { DisplayContentOutput } from '@/ai/flows/dynamic-content-display';
+
 
 const genId = () => Date.now().toString(36) + Math.random().toString(36).substring(2);
 
@@ -17,6 +17,11 @@ const ALL_SOLUTIONS: Slide[] = [
   { image: 'https://marcog340.sg-host.com/wp-content/uploads/2025/06/soluzioni-protezioni.jpg', title: 'Protezioni per Macchinari', description: 'Soluzioni di sicurezza per proteggere il personale e le attrezzature.', hint: 'machine guarding' },
 ];
 
+const DEFAULT_CONTENT: DisplayContentOutput = {
+    contentType: 'text',
+    chatResponse: 'Benvenuto! Come posso aiutarti oggi?',
+};
+
 interface ConfiguratorProps {
   initialMessage?: string;
 }
@@ -25,7 +30,7 @@ export function Configurator({ initialMessage }: ConfiguratorProps) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [sessionId, setSessionId] = useState<string>('');
   const [isBotTyping, setIsBotTyping] = useState(true);
-  const [dynamicContent, setDynamicContent] = useState<DisplayContentOutput>({ contentType: 'text', chatResponse: '' });
+  const [dynamicContent, setDynamicContent] = useState<DisplayContentOutput>(DEFAULT_CONTENT);
 
   const startConversation = useCallback(async () => {
     setIsBotTyping(true);
@@ -34,6 +39,13 @@ export function Configurator({ initialMessage }: ConfiguratorProps) {
     
     // Use the initial message from props, or a default starting message
     const firstMessage = initialMessage || 'start_conversation';
+    
+    // Add the user message to chat if it's an initial action
+    if (initialMessage) {
+        const userMessage: Message = { id: genId(), sender: 'user', text: initialMessage, isHidden: true };
+        setMessages([userMessage]);
+    }
+
 
     try {
       const { content, botResponseText, buttons } = await getResponse(newSessionId, firstMessage);
@@ -46,14 +58,7 @@ export function Configurator({ initialMessage }: ConfiguratorProps) {
         shouldCaptureLead: content.shouldCaptureLead,
       };
       
-      // If there was an initial message from a click, add it to the chat history
-      const messageList = [];
-      if (initialMessage) {
-        messageList.push({ id: genId(), sender: 'user', text: initialMessage, isHidden: true });
-      }
-      messageList.push(welcomeMessage);
-
-      setMessages(messageList);
+      setMessages(prev => [...prev, welcomeMessage]);
       setDynamicContent(content);
 
     } catch (error) {
@@ -78,12 +83,10 @@ export function Configurator({ initialMessage }: ConfiguratorProps) {
     const userMessage: Message = { id: genId(), sender: 'user', text, isHidden };
     setMessages(prev => [...prev, userMessage]);
     setIsBotTyping(true);
-    // Let's keep the previous content visible while waiting for the new one for a better UX
-    // setDynamicContent({ contentType: 'text', chatResponse:'' });
 
     try {
-      const { sessionId: newSessionId, content, botResponseText, buttons } = await getResponse(sessionId, text);
-      setSessionId(newSessionId);
+      const { content, botResponseText, buttons } = await getResponse(sessionId, text);
+      
       const botMessage: Message = {
         id: genId(),
         sender: 'bot',
