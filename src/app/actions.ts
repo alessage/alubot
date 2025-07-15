@@ -1,5 +1,6 @@
 'use server';
 
+import 'dotenv/config';
 import { voiceflowIntegration } from '@/ai/flows/voiceflow-integration';
 import { displayContent, type DisplayContentOutput } from "@/ai/flows/dynamic-content-display";
 import type { ChoiceButton } from '@/lib/types';
