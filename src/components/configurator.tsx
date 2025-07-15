@@ -5,8 +5,7 @@ import { ChatPanel } from '@/components/chat-panel';
 import { ConfigurationPanel } from '@/components/configuration-panel';
 import type { Message, Slide, DisplayContentOutput } from '@/lib/types';
 import { getResponse } from '@/app/actions';
-
-const genId = () => Date.now().toString(36) + Math.random().toString(36).substring(2);
+import { usePersistentChat } from '@/hooks/use-persistent-chat';
 
 const ALL_SOLUTIONS: Slide[] = [
   { image: 'https://marcog340.sg-host.com/wp-content/uploads/2025/06/soluzioni-robotica.jpg', title: 'Robotica e Movimentazione', description: 'Soluzioni avanzate per la movimentazione e l\'assemblaggio dei materiali.', hint: 'robotics handling' },
@@ -20,66 +19,19 @@ const DEFAULT_CONTENT: DisplayContentOutput = {
     chatResponse: 'Benvenuto! Come posso aiutarti oggi?',
 };
 
+const genId = () => Date.now().toString(36) + Math.random().toString(36).substring(2);
+
 interface ConfiguratorProps {
-  initialMessage?: string;
+  initialMessage?: string | null;
 }
 
 export function Configurator({ initialMessage }: ConfiguratorProps) {
-  const [messages, setMessages] = useState<Message[]>([]);
-  const [sessionId, setSessionId] = useState<string>(genId());
+  const { messages, sessionId, setMessages, clearChat } = usePersistentChat();
   const [isBotTyping, setIsBotTyping] = useState(false);
   const [dynamicContent, setDynamicContent] = useState<DisplayContentOutput>(DEFAULT_CONTENT);
-  const [initialInput, setInitialInput] = useState<string | undefined>(initialMessage);
-  const hasStartedConversation = useRef(false);
-
-  const startConversation = useCallback(async () => {
-    // Se c'è un messaggio iniziale, lo impostiamo nell'input e lasciamo che l'utente lo invii.
-    if (initialMessage) {
-      setInitialInput(initialMessage);
-      // Non inviare nulla automaticamente, basta preparare l'input.
-      return;
-    }
-
-    // Se non c'è un messaggio iniziale, avvia la conversazione con il benvenuto di Voiceflow.
-    setIsBotTyping(true);
-    try {
-      const { content, botResponseText, buttons } = await getResponse(sessionId, 'start_conversation');
-      
-      const welcomeMessage: Message = {
-        id: genId(),
-        sender: 'bot',
-        text: botResponseText,
-        buttons: buttons,
-        shouldCaptureLead: content.shouldCaptureLead,
-      };
-      
-      setMessages([welcomeMessage]);
-      setDynamicContent(content);
-    } catch (error) {
-      console.error("Impossibile avviare la conversazione:", error);
-      setMessages([{
-        id: genId(),
-        sender: 'bot',
-        text: 'Spiacenti, non è stato possibile connettersi al server. Si prega di aggiornare la pagina.'
-      }]);
-    }
-    
-    setIsBotTyping(false);
-  }, [initialMessage, sessionId]);
-
-  useEffect(() => {
-    if (!hasStartedConversation.current) {
-        startConversation();
-        hasStartedConversation.current = true;
-    }
-  }, [startConversation]);
 
   const handleSendMessage = async (text: string, isHidden: boolean = false) => {
     if (!text.trim() || isBotTyping) return;
-
-    if (initialInput) {
-      setInitialInput(undefined);
-    }
     
     const userMessage: Message = { id: genId(), sender: 'user', text, isHidden };
     setMessages(prev => [...prev, userMessage]);
@@ -109,7 +61,17 @@ export function Configurator({ initialMessage }: ConfiguratorProps) {
       setIsBotTyping(false);
     }
   };
-  
+
+  useEffect(() => {
+    // Gestisce il messaggio iniziale al mount/cambio prop
+    if (initialMessage) {
+        handleSendMessage(initialMessage, true);
+    } else if (initialMessage === null && messages.length === 0) {
+        // Se non c'è un messaggio iniziale e la chat è vuota, avvia la conversazione
+        handleSendMessage('start_conversation', true);
+    }
+  }, [initialMessage]);
+
   return (
     <div className="flex h-full w-full flex-col md:flex-row min-h-0 min-w-0">
       <div className="h-full w-full md:w-1/2 bg-background min-h-0 min-w-0">
@@ -120,7 +82,6 @@ export function Configurator({ initialMessage }: ConfiguratorProps) {
           messages={messages}
           onSendMessage={handleSendMessage}
           isBotTyping={isBotTyping}
-          initialInput={initialInput}
         />
       </div>
     </div>

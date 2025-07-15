@@ -6,11 +6,11 @@ import { CheckCircle, ArrowRight, Wrench, BrainCircuit } from 'lucide-react';
 import { Configurator } from "@/components/configurator";
 import Image from 'next/image';
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogTitle,
-} from "@/components/ui/dialog"
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetTitle,
+} from "@/components/ui/sheet"
 
 
 const advantages = [
@@ -40,7 +40,7 @@ const solutions = {
 
 export default function Home() {
   const [isChatOpen, setIsChatOpen] = useState(false);
-  const [initialMessage, setInitialMessage] = useState('');
+  const [initialMessage, setInitialMessage] = useState<string | null>(null);
 
   const handleSolutionClick = (solutionTitle: string) => {
     setInitialMessage(`Vorrei maggiori informazioni sulla soluzione: ${solutionTitle}`);
@@ -53,7 +53,7 @@ export default function Home() {
   }
   
   const handleConfiguratorClick = () => {
-    setInitialMessage(''); // Imposta un messaggio vuoto per avviare la conversazione con il benvenuto del bot
+    setInitialMessage(null); // Imposta un messaggio nullo per avviare la conversazione con il benvenuto del bot
     setIsChatOpen(true);
   }
 
@@ -129,20 +129,20 @@ export default function Home() {
         </div>
       </section>
       
-      <Dialog open={isChatOpen} onOpenChange={(isOpen) => {
+      <Sheet open={isChatOpen} onOpenChange={(isOpen) => {
         setIsChatOpen(isOpen);
         if (!isOpen) {
-          setInitialMessage(''); // Reset initial message when closing
+          setInitialMessage(null); // Reset initial message when closing
         }
       }}>
-        <DialogContent className="max-w-6xl h-[90vh] p-0 !rounded-2xl">
-           <DialogTitle className="sr-only">Configuratore Conversazionale Alumotion</DialogTitle>
-           <DialogDescription className="sr-only">
-             Una finestra di dialogo contenente un assistente chatbot per configurare soluzioni di automazione industriale.
-           </DialogDescription>
+        <SheetContent className="w-full md:w-3/4 lg:w-2/3 xl:w-1/2 p-0" side="right">
+           <SheetTitle className="sr-only">Configuratore Conversazionale Alumotion</SheetTitle>
+           <SheetDescription className="sr-only">
+             Un pannello laterale contenente un assistente chatbot per configurare soluzioni di automazione industriale.
+           </SheetDescription>
            <Configurator key={initialMessage} initialMessage={initialMessage} />
-        </DialogContent>
-      </Dialog>
+        </SheetContent>
+      </Sheet>
 
     </main>
   );
