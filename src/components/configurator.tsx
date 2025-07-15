@@ -36,14 +36,12 @@ export function Configurator({ initialMessage }: ConfiguratorProps) {
     const newSessionId = genId();
     setSessionId(newSessionId);
 
-    // If there is an initial message, don't show a welcome message.
-    // The input will be pre-filled and the user will start the conversation.
     if (initialMessage) {
         setIsBotTyping(false);
+        setInitialInput(initialMessage);
         return;
     }
 
-    // If the user hasn't clicked a button, get the welcome message.
     try {
       const { content, botResponseText, buttons } = await getResponse(newSessionId, 'start_conversation');
       
@@ -76,7 +74,6 @@ export function Configurator({ initialMessage }: ConfiguratorProps) {
   const handleSendMessage = async (text: string, isHidden: boolean = false) => {
     if (!text.trim() || isBotTyping) return;
 
-    // Clear the pre-filled input after it's sent
     if (initialInput && text === initialInput) {
       setInitialInput(undefined);
     }
@@ -86,7 +83,6 @@ export function Configurator({ initialMessage }: ConfiguratorProps) {
     setIsBotTyping(true);
 
     try {
-      // Use existing session ID, or start a new one if it doesn't exist.
       const currentSessionId = sessionId || genId();
       if (!sessionId) {
         setSessionId(currentSessionId);
