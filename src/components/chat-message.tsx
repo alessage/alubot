@@ -6,6 +6,7 @@ import { Bot, User, PlayCircle, PauseCircle } from "lucide-react";
 import { LeadCaptureForm } from "./lead-capture-form";
 import { Button } from "./ui/button";
 import { useState, useEffect } from "react";
+import ReactMarkdown from "react-markdown";
 
 interface ChatMessageProps {
   message: Message;
@@ -81,7 +82,14 @@ export function ChatMessage({ message, onButtonClick, isBotTyping }: ChatMessage
         isBot ? "bg-card text-card-foreground" : "bg-primary text-primary-foreground"
       )}>
         <div className="flex-1 space-y-4">
-          {message.text && <p className="text-sm leading-relaxed whitespace-pre-wrap">{message.text}</p>}
+          {message.text && (
+             <div className={cn(
+                "prose prose-sm prose-p:my-0 prose-ul:my-0 prose-li:my-0 max-w-none text-current",
+                 isBot ? "prose-strong:text-card-foreground" : "prose-strong:text-primary-foreground"
+              )}>
+                <ReactMarkdown>{message.text}</ReactMarkdown>
+             </div>
+          )}
           
           {isBot && message.buttons && message.buttons.length > 0 && (
             <div className="flex flex-wrap gap-2 pt-2">

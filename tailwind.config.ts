@@ -112,7 +112,7 @@ export default {
               display: 'inline-block',
             },
             strong: {
-              color: theme('colors.foreground'),
+              color: 'inherit',
             },
             a: {
               color: theme('colors.primary.DEFAULT'),
