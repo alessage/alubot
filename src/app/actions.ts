@@ -35,14 +35,7 @@ export async function getResponse(
   // but it's good practice to ensure all required keys are present for potential future use.
   if (!googleApiKey) {
     console.error('GOOGLE_API_KEY is not set in environment variables.');
-    return {
-      sessionId,
-      botResponseText: 'The AI content service is not configured. Please contact support.',
-      content: {
-        contentType: 'text',
-        contentText: 'The AI content service is not configured. Please contact support.',
-      },
-    };
+    // We don't return an error here anymore because we are not using Genkit directly for the response.
   }
 
   try {
@@ -56,7 +49,7 @@ export async function getResponse(
     console.log("Voiceflow API Response:", JSON.stringify(voiceflowResult.response, null, 2));
 
     let botResponseText = '';
-    const trace = (voiceflowResult.response as any)?.trace as any[];
+    const trace = (voiceflowResult.response as any); // The response itself is the array of traces
     
     if (Array.isArray(trace) && trace.length > 0) {
       // Filter out all speak and text traces and join their messages.
@@ -71,7 +64,7 @@ export async function getResponse(
     
     // Fallback logic if no text response is found
     if (!botResponseText) {
-      const isEnding = trace?.some(t => t.type === 'end');
+      const isEnding = Array.isArray(trace) && trace.some(t => t.type === 'end');
       if (isEnding) {
         botResponseText = "Our conversation has ended. Feel free to start a new one!";
       } else {

@@ -44,14 +44,17 @@ const voiceflowIntegrationFlow = ai.defineFlow(
       user_message,
       session_id,
     } = input;
+    
+    const userId = session_id || 'default-' + Math.random().toString(36).substring(7);
 
     // Call Voiceflow API
-    const response = await fetch(`https://general-runtime.voiceflow.com/state/user/${session_id ?? 'default'}/interact`,
+    const response = await fetch(`https://general-runtime.voiceflow.com/state/user/${userId}/interact`,
       {
         method: 'POST',
         headers: {
-          'Authorization': `VF.DM.${api_key}`,
+          'Authorization': `${api_key}`,
           'Content-Type': 'application/json',
+          'versionID': 'production'
         },
         body: JSON.stringify({
           action: {
@@ -60,20 +63,17 @@ const voiceflowIntegrationFlow = ai.defineFlow(
           },
           config: {
             stripSSML: true,
-            stopOnAction: false,
-            tts: false,
+            stopAll: true,
+            excludeTypes: ["block", "debug", "flow"]
           },
         }),
       });
 
     const data = await response.json();
-
-    // Extract session ID from the response if it exists, otherwise use the input session ID or generate a new one
-    const newSessionId = data?.session_id || session_id || 'default';
-
+    
     return {
       response: data,
-      session_id: newSessionId,
+      session_id: userId,
     };
   }
 );
