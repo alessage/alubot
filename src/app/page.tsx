@@ -300,7 +300,8 @@ export default function Home() {
         <div className="container mx-auto px-4">
           <h1 className="text-4xl md:text-5xl font-bold font-headline text-gray-800">Scopri le soluzioni Alumotion</h1>
           <p className="mt-4 max-w-2xl mx-auto text-lg text-gray-600">
-            Kit completi di hardware e software già pronti per essere integrati, ma anche soluzioni personalizzate sulle tue specifiche esigenze.
+          Kit completi di hardware e software già collaudati e pronti a operare nel tuo parco macchine nel giro di poche ore.
+          Integrare la robotica nella produzione può sembrare un processo lungo e complesso: quale soluzione scegliere? Quali accessori servono? Chi si occupa dell’installazione e della sicurezza?
           </p>
           <div className="mt-8 flex justify-center gap-4">
             <Button size="lg" onClick={handleConfiguratorClick} className="rounded-full">
