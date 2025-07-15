@@ -15,7 +15,6 @@ const formSchema = z.object({
   name: z.string().min(2, { message: "Il nome deve contenere almeno 2 caratteri." }),
   email: z.string().email({ message: "Inserisci un'email valida." }),
   company: z.string().optional(),
-  message: z.string().optional(),
 });
 
 export function LeadCaptureForm() {
@@ -25,7 +24,7 @@ export function LeadCaptureForm() {
   
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
-    defaultValues: { name: "", email: "", company: "", message: "" },
+    defaultValues: { name: "", email: "", company: "" },
   });
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
@@ -65,7 +64,7 @@ export function LeadCaptureForm() {
           name="name"
           render={({ field }) => (
             <FormItem>
-              <FormLabel className="text-xs">Nome</FormLabel>
+              <FormLabel className="text-xs">Nome e Cognome</FormLabel>
               <FormControl><Input placeholder="Mario Rossi" {...field} /></FormControl>
               <FormMessage />
             </FormItem>
@@ -76,7 +75,7 @@ export function LeadCaptureForm() {
           name="email"
           render={({ field }) => (
             <FormItem>
-              <FormLabel className="text-xs">Email</FormLabel>
+              <FormLabel className="text-xs">Email Aziendale</FormLabel>
               <FormControl><Input placeholder="mario.rossi@example.com" {...field} /></FormControl>
               <FormMessage />
             </FormItem>
@@ -95,7 +94,7 @@ export function LeadCaptureForm() {
         />
         <Button type="submit" className="w-full" disabled={isSubmitting}>
           {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-          Invia Informazioni
+          Invia Richiesta
         </Button>
       </form>
     </Form>

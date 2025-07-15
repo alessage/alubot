@@ -75,8 +75,8 @@ export function ChatMessage({ message, onButtonClick, isBotTyping }: ChatMessage
         "max-w-md space-y-2 rounded-lg p-3 shadow-sm flex items-start gap-2",
         isBot ? "bg-card text-card-foreground" : "bg-primary text-primary-foreground"
       )}>
-        <div className="flex-1">
-          {message.text && <p className="text-sm leading-relaxed">{message.text}</p>}
+        <div className="flex-1 space-y-4">
+          {message.text && <p className="text-sm leading-relaxed whitespace-pre-wrap">{message.text}</p>}
 
           {isBot && message.buttons && message.buttons.length > 0 && (
             <div className="flex flex-wrap gap-2 pt-2">
@@ -98,7 +98,7 @@ export function ChatMessage({ message, onButtonClick, isBotTyping }: ChatMessage
           {isBot && message.content?.shouldCaptureLead && (
             <Card className="mt-4 bg-background">
               <CardHeader className="p-4">
-                <CardTitle className="font-headline text-base">Contattaci</CardTitle>
+                <CardTitle className="font-headline text-base">Contattaci per un preventivo</CardTitle>
               </CardHeader>
               <CardContent className="p-4 pt-0">
                 <LeadCaptureForm />

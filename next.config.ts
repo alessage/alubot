@@ -16,6 +16,12 @@ const nextConfig: NextConfig = {
         port: '',
         pathname: '/**',
       },
+      {
+        protocol: 'https',
+        hostname: 'marcog340.sg-host.com',
+        port: '',
+        pathname: '/**',
+      },
     ],
   },
 };
