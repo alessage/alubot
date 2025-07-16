@@ -44,14 +44,17 @@ export async function getResponse(
     const trace = voiceflowResult.response;
     let textResponse = '';
     let buttons: ChoiceButton[] = [];
-    let displayInstruction: any = null; // Inizializza a null
+    let displayInstruction: any = null;
     let shouldCaptureLead = false;
     let configuration: Record<string, string> | undefined = undefined;
 
     if (Array.isArray(trace)) {
       for (const item of trace) {
         if (item.type === 'text') {
-          textResponse += (item.payload?.message || '') + '\n';
+          // Correctly concatenate all text parts from the payload
+          if (item.payload?.message) {
+            textResponse += item.payload.message + '\n';
+          }
         }
         if (item.type === 'choice') {
           buttons = (item.payload?.buttons || []).map((btn: any) => ({
@@ -95,18 +98,24 @@ export async function getResponse(
     
     let source: Message['source'] = 'voiceflow';
     
-    // Inizializza finalContent con i dati di base di Voiceflow
+    // Initialize finalContent with basic Voiceflow data
     const finalContent: DisplayContentOutput = {
-      contentType: displayInstruction?.type || 'text',
-      contentUrl: displayInstruction?.url,
-      contentText: displayInstruction?.html || displayInstruction?.text,
-      slideNumber: typeof displayInstruction?.slideNumber === 'number' ? displayInstruction.slideNumber : undefined,
-      shouldCaptureLead: shouldCaptureLead,
+      contentType: 'text', // Default content type
       chatResponse: textResponse,
+      shouldCaptureLead: shouldCaptureLead,
       configuration: configuration,
     };
 
-    // Chiama Genkit SOLO se l'agent mode è attivo E c'è un'istruzione esplicita da Voiceflow.
+    // If Voiceflow provided a display instruction, use it.
+    if (displayInstruction) {
+      finalContent.contentType = displayInstruction?.type || 'text';
+      finalContent.contentUrl = displayInstruction?.url;
+      finalContent.contentText = displayInstruction?.html || displayInstruction?.text;
+      finalContent.slideNumber = typeof displayInstruction?.slideNumber === 'number' ? displayInstruction.slideNumber : undefined;
+    }
+
+
+    // Call Genkit ONLY if agent mode is active AND there is an explicit instruction from Voiceflow.
     if (isAgentMode && displayInstruction) {
         try {
             const genkitResult = await displayContent({
@@ -117,7 +126,6 @@ export async function getResponse(
             
             console.log('--- Contenuto arricchito da Genkit ---', genkitResult);
             
-            // Unisci i risultati di Genkit a finalContent solo se Genkit ha prodotto qualcosa
             if (genkitResult && Object.keys(genkitResult).length > 0) {
                 if (genkitResult.mainPageContent) {
                     finalContent.mainPageContent = genkitResult.mainPageContent;
