@@ -15,16 +15,26 @@ const leadSchema = z.object({
   name: z.string().min(2, "Il nome deve contenere almeno 2 caratteri."),
   email: z.string().email("Inserisci un'email valida."),
   company: z.string().optional(),
+  configuration: z.record(z.string()).optional(),
 });
 
-export function LeadCaptureForm() {
+interface LeadCaptureFormProps {
+  configuration?: Record<string, string>;
+}
+
+export function LeadCaptureForm({ configuration }: LeadCaptureFormProps) {
   const { toast } = useToast();
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   
   const form = useForm<z.infer<typeof leadSchema>>({
     resolver: zodResolver(leadSchema),
-    defaultValues: { name: "", email: "", company: "" },
+    defaultValues: { 
+      name: "", 
+      email: "", 
+      company: "",
+      configuration: configuration || {} 
+    },
   });
 
   async function onSubmit(values: z.infer<typeof leadSchema>) {

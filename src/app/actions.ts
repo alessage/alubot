@@ -27,6 +27,7 @@ export async function getResponse(
       session_id: sessionId,
     });
     
+    // Gracefully handle empty or undefined responses from Voiceflow
     if (!voiceflowResult.response || voiceflowResult.response.length === 0) {
       console.error("Voiceflow returned an empty or undefined response.");
       const errorText = "Non ho ricevuto una risposta valida dall'assistente. Riprova.";
@@ -34,11 +35,10 @@ export async function getResponse(
         sessionId,
         botResponseText: errorText,
         buttons: [],
-        content: { contentType: 'text', contentText: errorText, chatResponse: errorText },
+        content: { contentType: 'text', chatResponse: errorText },
         source: 'voiceflow',
       };
     }
-
 
     console.log('Risposta da Voiceflow:', JSON.stringify(voiceflowResult.response, null, 2));
 
@@ -63,18 +63,19 @@ export async function getResponse(
         if (item.type === 'setV2') {
            if (item.payload?.display) {
              const displayData = item.payload.display;
+             // Handle cases where 'display' might be a stringified JSON
              if (typeof displayData === 'string') {
                try {
                   const parsedInstruction = JSON.parse(displayData);
                   displayInstruction = parsedInstruction;
                } catch(e) {
                   console.error("Errore nel parsing di 'display', verrà trattato come testo semplice:", displayData, e);
-                  displayInstruction = { type: 'text', text: displayData };
+                  displayInstruction = { type: 'text', text: displayData }; // Fallback
                }
              } else if (typeof displayData === 'object' && displayData !== null) {
                 displayInstruction = displayData;
              } else {
-                displayInstruction = { type: 'text', text: String(displayData) };
+                displayInstruction = { type: 'text', text: String(displayData) }; // Fallback for other types
              }
            }
            if (item.payload?.shouldCaptureLead === true) {
@@ -95,9 +96,9 @@ export async function getResponse(
       }
     }
     
-    // Fallback if no display instruction is received
+    // Fallback if no display instruction is received from Voiceflow
     if (!displayInstruction) {
-        displayInstruction = { type: 'text' };
+        displayInstruction = { type: 'text' }; // Default to simple text display
     }
 
     const source: Message['source'] = 'voiceflow';
@@ -112,6 +113,7 @@ export async function getResponse(
       configuration: configuration,
     };
 
+    // If Agent Mode is on, call Genkit to enrich the content
     if (isAgentMode) {
         try {
             const genkitResult = await displayContent({
@@ -122,6 +124,7 @@ export async function getResponse(
             
             console.log('--- Contenuto da Genkit ---', genkitResult);
             
+            // Merge Genkit's rich content into our final object
             if (genkitResult) {
                 if (genkitResult.mainPageContent) {
                     finalContent.mainPageContent = genkitResult.mainPageContent;
@@ -129,12 +132,14 @@ export async function getResponse(
                 if (genkitResult.contextualContent) {
                     finalContent.contextualContent = genkitResult.contextualContent;
                 }
+                // Genkit can also pass through or add to the configuration
                 if (genkitResult.configuration) {
                     finalContent.configuration = {...(finalContent.configuration || {}), ...genkitResult.configuration};
                 }
             }
         } catch (genkitError) {
             console.error("Errore nel flow di Genkit 'displayContent':", genkitError);
+            // Don't crash the app, just log the error and proceed with Voiceflow's content
         }
     }
     
@@ -155,7 +160,7 @@ export async function getResponse(
       sessionId,
       botResponseText: errorText,
       buttons: [],
-      content: { contentType: 'text', contentText: errorText, chatResponse: errorText },
+      content: { contentType: 'text', chatResponse: errorText },
       source: 'voiceflow',
     };
   }
@@ -165,7 +170,7 @@ const leadSchema = z.object({
   name: z.string().min(2, "Il nome deve contenere almeno 2 caratteri."),
   email: z.string().email("Inserisci un'email valida."),
   company: z.string().optional(),
-  message: z.string().optional(),
+  configuration: z.record(z.string()).optional(),
 });
 
 export async function submitLead(data: z.infer<typeof leadSchema>) {
@@ -176,7 +181,7 @@ export async function submitLead(data: z.infer<typeof leadSchema>) {
 
   console.log("Lead Submitted:", parsed.data);
   // Here you would typically send the data to a CRM, an email service, or a database.
-  // For example: await sendToCRM(parsed.data);
+  // Example: await sendToCRM({ ...parsed.data });
   
   return { success: true };
 }

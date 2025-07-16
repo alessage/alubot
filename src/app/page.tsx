@@ -69,7 +69,7 @@ const solutions = {
 
 const DEFAULT_CONTENT: DisplayContentOutput = {
     contentType: 'text',
-    chatResponse: 'Benvenuto! Come posso aiutarti oggi?',
+    chatResponse: '', // Start with no chat response, will be populated by the first message
 };
 
 const genId = () => Date.now().toString(36) + Math.random().toString(36).substring(2);
@@ -101,7 +101,10 @@ export default function Home() {
     if (!text.trim()) return;
 
     const userMessage: Message = { id: genId(), sender: 'user', text, isHidden };
-    setMessages(prev => [...prev, userMessage]);
+    // Only add user message to history if it's not hidden
+    if (!isHidden) {
+      setMessages(prev => [...prev, userMessage]);
+    }
     setIsBotTyping(true);
 
     try {
@@ -115,7 +118,13 @@ export default function Home() {
         shouldCaptureLead: content.shouldCaptureLead,
         source: source,
       };
-      setMessages(prev => [...prev, botMessage]);
+      // For the very first message, replace the history instead of appending
+      if (messages.length === 0 && isHidden) {
+          setMessages([botMessage]);
+      } else {
+          setMessages(prev => [...prev, botMessage]);
+      }
+
       setDynamicContent(content);
     } catch (error) {
       console.error("Impossibile ottenere una risposta:", error);
@@ -129,14 +138,19 @@ export default function Home() {
     } finally {
       setIsBotTyping(false);
     }
-  }, [sessionId, setMessages, isAgentModeEnabled]);
+  }, [sessionId, setMessages, isAgentModeEnabled, messages.length]);
 
-  const handleContextualStart = useCallback((message: string) => {
+  const handleContextualStart = useCallback((message: string, isHidden: boolean = false) => {
     if (!isChatOpen) {
       setIsChatOpen(true);
     }
-    handleSendMessage(message);
-  }, [isChatOpen, handleSendMessage]);
+    // If chat is empty, send the first message (can be hidden)
+    if(messages.length === 0) {
+        handleSendMessage(message, isHidden);
+    } else if (!isHidden) { // If chat is already open, just send a regular message
+        handleSendMessage(message, false);
+    }
+  }, [isChatOpen, handleSendMessage, messages.length]);
 
   const handleSolutionClick = (solutionTitle: string) => {
     handleContextualStart(`Vorrei maggiori informazioni sulla soluzione: ${solutionTitle}`);
@@ -147,9 +161,10 @@ export default function Home() {
   };
 
   const handleConfiguratorClick = () => {
-    handleContextualStart('Vorrei configurare una soluzione');
+    // This message will trigger the default welcome flow in Voiceflow
+    handleContextualStart('start_conversation', true);
   };
-
+  
   const handleAdvantageClick = (advantageTitle: string) => {
     handleContextualStart(`Potresti darmi più dettagli sul vantaggio "${advantageTitle}"?`);
   };
@@ -164,6 +179,9 @@ export default function Home() {
   const ChatContent = chatViewMode === 'modal' ? DialogContent : SheetContent;
 
   const onOpenChange = (isOpen: boolean) => {
+    if (isOpen && messages.length === 0) {
+        handleConfiguratorClick();
+    }
     setIsChatOpen(isOpen);
   };
 
@@ -299,7 +317,7 @@ export default function Home() {
           Integrare la robotica nella produzione può sembrare un processo lungo e complesso: quale soluzione scegliere? Quali accessori servono? Chi si occupa dell’installazione e della sicurezza?
           </p>
           <div className="mt-8 flex justify-center gap-4">
-            <Button size="lg" onClick={handleConfiguratorClick} className="rounded-full">
+            <Button size="lg" onClick={() => onOpenChange(true)} className="rounded-full">
               <BrainCircuit className="mr-2" /> Configura la tua Soluzione
             </Button>
             <Button size="lg" variant="outline" onClick={handleSupportClick} className="rounded-full">
@@ -352,7 +370,7 @@ export default function Home() {
           <p className="mt-4 max-w-xl mx-auto text-lg text-gray-600">
             Scegli il nostro configuratore o parla con un nostro esperto per creare la soluzione su misura per te.
           </p>
-          <Button size="lg" className="mt-8 rounded-full" onClick={handleConfiguratorClick}>
+          <Button size="lg" className="mt-8 rounded-full" onClick={() => onOpenChange(true)}>
             Vai al configuratore <ArrowRight className="ml-2" />
           </Button>
         </div>

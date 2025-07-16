@@ -35,6 +35,7 @@ export function Configurator({
           messages={messages}
           onSendMessage={onSendMessage}
           isBotTyping={isBotTyping}
+          displayContent={displayContent}
         />
       </div>
     </div>

@@ -5,7 +5,7 @@ import { useState, useRef, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { SendHorizonal, Mic, MicOff } from 'lucide-react';
-import type { Message } from '@/lib/types';
+import type { Message, DisplayContentOutput } from '@/lib/types';
 import { ChatMessage } from './chat-message';
 import { AlumotionLogo } from './logo';
 import SpeechRecognition, { useSpeechRecognition } from 'react-speech-recognition';
@@ -14,10 +14,10 @@ interface ChatPanelProps {
   messages: Message[];
   onSendMessage: (text: string, isHidden?: boolean) => void;
   isBotTyping: boolean;
-  initialInput?: string;
+  displayContent: DisplayContentOutput; // Pass displayContent down
 }
 
-export function ChatPanel({ messages, onSendMessage, isBotTyping, initialInput }: ChatPanelProps) {
+export function ChatPanel({ messages, onSendMessage, isBotTyping, displayContent }: ChatPanelProps) {
   const [input, setInput] = useState('');
   const messagesContainerRef = useRef<HTMLDivElement>(null);
 
@@ -28,14 +28,6 @@ export function ChatPanel({ messages, onSendMessage, isBotTyping, initialInput }
     browserSupportsSpeechRecognition
   } = useSpeechRecognition();
   
-  // Set initial input from prop only once
-  useEffect(() => {
-    if (initialInput) {
-      onSendMessage(initialInput, true);
-    }
-     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [initialInput]);
-
   // Update input based on speech recognition transcript
   useEffect(() => {
     if (listening) {
@@ -82,7 +74,13 @@ export function ChatPanel({ messages, onSendMessage, isBotTyping, initialInput }
       <div className="flex-1 min-h-0 overflow-y-auto" ref={messagesContainerRef}>
           <div className="p-4 space-y-6">
             {messages.map((msg) => (
-                !msg.isHidden && <ChatMessage key={msg.id} message={msg} onButtonClick={handleButtonClick} isBotTyping={isBotTyping} />
+                !msg.isHidden && <ChatMessage 
+                  key={msg.id} 
+                  message={msg} 
+                  onButtonClick={handleButtonClick} 
+                  isBotTyping={isBotTyping}
+                  displayContent={displayContent} // Pass it down
+                />
             ))}
             {isBotTyping && <ChatMessage message={{ id: 'typing', sender: 'bot', isLoading: true }} onButtonClick={() => {}} isBotTyping={isBotTyping} />}
           </div>

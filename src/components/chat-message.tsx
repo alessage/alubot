@@ -1,7 +1,7 @@
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
-import type { Message } from "@/lib/types";
+import type { Message, DisplayContentOutput } from "@/lib/types";
 import { Bot, User, PlayCircle, PauseCircle } from "lucide-react";
 import { LeadCaptureForm } from "./lead-capture-form";
 import { Button } from "./ui/button";
@@ -12,9 +12,10 @@ interface ChatMessageProps {
   message: Message;
   onButtonClick: (payload: string) => void;
   isBotTyping: boolean;
+  displayContent?: DisplayContentOutput; // Pass entire displayContent for context
 }
 
-export function ChatMessage({ message, onButtonClick, isBotTyping }: ChatMessageProps) {
+export function ChatMessage({ message, onButtonClick, isBotTyping, displayContent }: ChatMessageProps) {
   const isBot = message.sender === 'bot';
   const [isPlaying, setIsPlaying] = useState(false);
   const [utterance, setUtterance] = useState<SpeechSynthesisUtterance | null>(null);
@@ -49,7 +50,6 @@ export function ChatMessage({ message, onButtonClick, isBotTyping }: ChatMessage
       setIsPlaying(true);
     }
   };
-
 
   if (message.isLoading) {
     return (
@@ -115,7 +115,7 @@ export function ChatMessage({ message, onButtonClick, isBotTyping }: ChatMessage
                   <CardTitle className="font-headline text-base">Contattaci per un preventivo</CardTitle>
                 </CardHeader>
                 <CardContent className="p-4 pt-0">
-                  <LeadCaptureForm />
+                   <LeadCaptureForm configuration={displayContent?.configuration} />
                 </CardContent>
               </Card>
             )}
