@@ -129,6 +129,9 @@ export async function getResponse(
                 if (genkitResult.contextualContent) {
                     finalContent.contextualContent = genkitResult.contextualContent;
                 }
+                if (genkitResult.configuration) {
+                    finalContent.configuration = {...(finalContent.configuration || {}), ...genkitResult.configuration};
+                }
             }
         } catch (genkitError) {
             console.error("Errore nel flow di Genkit 'displayContent':", genkitError);
@@ -172,5 +175,8 @@ export async function submitLead(data: z.infer<typeof leadSchema>) {
   }
 
   console.log("Lead Submitted:", parsed.data);
+  // Here you would typically send the data to a CRM, an email service, or a database.
+  // For example: await sendToCRM(parsed.data);
+  
   return { success: true };
 }
