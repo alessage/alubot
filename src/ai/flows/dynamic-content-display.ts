@@ -80,7 +80,7 @@ You have two canvases to work with:
 {
   "userInput": "Mostrami la scheda tecnica del cobot UR10e",
   "voiceflowText": "Certamente, ecco i dettagli del cobot UR10e.",
-  "displayInstruction": "{\\"type\\":\\"text\\",\\"text\\":\\"Certamente, ecco i dettagli del cobot UR10e.\\"}"
+  "displayInstruction": "Certamente, ecco i dettagli del cobot UR10e."
 }
 
 **YOUR EXPECTED OUTPUT (You interpret the text and build a full product sheet):**
@@ -105,7 +105,9 @@ const displayContentFlow = ai.defineFlow(
     outputSchema: DisplayContentOutputSchema,
   },
   async (input) => {
-    const displayInstructionString = JSON.stringify(input.displayInstruction || {});
+    const displayInstructionString = typeof input.displayInstruction === 'object' 
+      ? JSON.stringify(input.displayInstruction) 
+      : String(input.displayInstruction);
 
     // Always call the prompt. The prompt's internal logic will decide if content is warranted.
     const { output } = await displayContentPrompt({

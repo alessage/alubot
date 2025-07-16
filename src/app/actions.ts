@@ -96,14 +96,15 @@ export async function getResponse(
       }
     }
     
-    // Fallback if no display instruction is received from Voiceflow
-    // We use the bot's text response as the instruction for Genkit.
+    // Fallback if no display instruction is received from Voiceflow.
+    // The agent will decide if the bot's text response warrants rich content.
     if (!displayInstruction) {
         displayInstruction = { type: 'text', text: textResponse }; 
     }
 
     const source: Message['source'] = 'voiceflow';
 
+    // This is the BASE content, derived ONLY from Voiceflow.
     const finalContent: DisplayContentOutput = {
       contentType: displayInstruction.type || 'text',
       contentUrl: displayInstruction.url,
@@ -114,7 +115,8 @@ export async function getResponse(
       configuration: configuration,
     };
 
-    // If Agent Mode is on, call Genkit to enrich the content
+    // If Agent Mode is on, call Genkit to enrich the content.
+    // Genkit's role is to add mainPageContent and contextualContent based on Voiceflow's instructions.
     if (isAgentMode) {
         try {
             const genkitResult = await displayContent({
@@ -123,7 +125,7 @@ export async function getResponse(
                 displayInstruction: displayInstruction,
             });
             
-            console.log('--- Contenuto da Genkit ---', genkitResult);
+            console.log('--- Contenuto arricchito da Genkit ---', genkitResult);
             
             // Merge Genkit's rich content into our final object
             if (genkitResult) {
@@ -140,11 +142,11 @@ export async function getResponse(
             }
         } catch (genkitError) {
             console.error("Errore nel flow di Genkit 'displayContent':", genkitError);
-            // Don't crash the app, just log the error and proceed with Voiceflow's content
+            // Don't crash the app, just log the error and proceed with Voiceflow's base content
         }
     }
     
-    console.log('--- Contenuto finale ---', finalContent);
+    console.log('--- Contenuto finale inviato al frontend ---', finalContent);
 
     return {
       sessionId: voiceflowResult.session_id,
