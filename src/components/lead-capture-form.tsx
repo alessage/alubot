@@ -11,9 +11,9 @@ import { submitLead } from "@/app/actions";
 import { useState } from "react";
 import { Loader2 } from "lucide-react";
 
-const formSchema = z.object({
-  name: z.string().min(2, { message: "Il nome deve contenere almeno 2 caratteri." }),
-  email: z.string().email({ message: "Inserisci un'email valida." }),
+const leadSchema = z.object({
+  name: z.string().min(2, "Il nome deve contenere almeno 2 caratteri."),
+  email: z.string().email("Inserisci un'email valida."),
   company: z.string().optional(),
 });
 
@@ -22,12 +22,12 @@ export function LeadCaptureForm() {
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   
-  const form = useForm<z.infer<typeof formSchema>>({
-    resolver: zodResolver(formSchema),
+  const form = useForm<z.infer<typeof leadSchema>>({
+    resolver: zodResolver(leadSchema),
     defaultValues: { name: "", email: "", company: "" },
   });
 
-  async function onSubmit(values: z.infer<typeof formSchema>) {
+  async function onSubmit(values: z.infer<typeof leadSchema>) {
     setIsSubmitting(true);
     const result = await submitLead(values);
     setIsSubmitting(false);
