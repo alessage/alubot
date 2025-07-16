@@ -27,7 +27,6 @@ export async function getResponse(
       session_id: sessionId,
     });
     
-    // Gracefully handle empty or undefined responses from Voiceflow
     if (!voiceflowResult.response || voiceflowResult.response.length === 0) {
       console.error("Voiceflow returned an empty or undefined response.");
       const errorText = "Non ho ricevuto una risposta valida dall'assistente. Riprova.";
@@ -45,10 +44,9 @@ export async function getResponse(
     const trace = voiceflowResult.response;
     let textResponse = '';
     let buttons: ChoiceButton[] = [];
-    let displayInstruction: any = null; 
+    let displayInstruction: any = null; // Inizializza a null
     let shouldCaptureLead = false;
     let configuration: Record<string, string> | undefined = undefined;
-    let hasExplicitDisplayInstruction = false;
 
     if (Array.isArray(trace)) {
       for (const item of trace) {
@@ -63,21 +61,18 @@ export async function getResponse(
         }
         if (item.type === 'setV2') {
            if (item.payload?.display) {
-             hasExplicitDisplayInstruction = true; // Mark that we have an instruction
              const displayData = item.payload.display;
-             // Handle cases where 'display' might be a stringified JSON
              if (typeof displayData === 'string') {
                try {
-                  const parsedInstruction = JSON.parse(displayData);
-                  displayInstruction = parsedInstruction;
+                  displayInstruction = JSON.parse(displayData);
                } catch(e) {
                   console.error("Errore nel parsing di 'display', verrà trattato come testo semplice:", displayData, e);
-                  displayInstruction = { type: 'text', text: displayData }; // Fallback
+                  displayInstruction = { type: 'text', text: displayData };
                }
              } else if (typeof displayData === 'object' && displayData !== null) {
                 displayInstruction = displayData;
              } else {
-                displayInstruction = { type: 'text', text: String(displayData) }; // Fallback for other types
+                displayInstruction = { type: 'text', text: String(displayData) };
              }
            }
            if (item.payload?.shouldCaptureLead === true) {
@@ -98,24 +93,21 @@ export async function getResponse(
       }
     }
     
-    if (!displayInstruction) {
-        displayInstruction = { type: 'text', text: textResponse }; 
-    }
-
-    const source: Message['source'] = 'voiceflow';
-
+    let source: Message['source'] = 'voiceflow';
+    
+    // Inizializza finalContent con i dati di base di Voiceflow
     const finalContent: DisplayContentOutput = {
-      contentType: displayInstruction.type || 'text',
-      contentUrl: displayInstruction.url,
-      contentText: displayInstruction.html || displayInstruction.text,
-      slideNumber: typeof displayInstruction.slideNumber === 'number' ? displayInstruction.slideNumber : undefined,
+      contentType: displayInstruction?.type || 'text',
+      contentUrl: displayInstruction?.url,
+      contentText: displayInstruction?.html || displayInstruction?.text,
+      slideNumber: typeof displayInstruction?.slideNumber === 'number' ? displayInstruction.slideNumber : undefined,
       shouldCaptureLead: shouldCaptureLead,
       chatResponse: textResponse,
       configuration: configuration,
     };
 
-    // CRITICAL FIX: Only call Genkit if Agent Mode is on AND there's an explicit instruction from Voiceflow.
-    if (isAgentMode && hasExplicitDisplayInstruction) {
+    // Chiama Genkit SOLO se l'agent mode è attivo E c'è un'istruzione esplicita da Voiceflow.
+    if (isAgentMode && displayInstruction) {
         try {
             const genkitResult = await displayContent({
                 userInput: message,
@@ -125,12 +117,15 @@ export async function getResponse(
             
             console.log('--- Contenuto arricchito da Genkit ---', genkitResult);
             
-            if (genkitResult) {
+            // Unisci i risultati di Genkit a finalContent solo se Genkit ha prodotto qualcosa
+            if (genkitResult && Object.keys(genkitResult).length > 0) {
                 if (genkitResult.mainPageContent) {
                     finalContent.mainPageContent = genkitResult.mainPageContent;
+                    source = 'genkit';
                 }
                 if (genkitResult.contextualContent) {
                     finalContent.contextualContent = genkitResult.contextualContent;
+                    source = 'genkit';
                 }
                 if (genkitResult.configuration) {
                     finalContent.configuration = {...(finalContent.configuration || {}), ...genkitResult.configuration};
