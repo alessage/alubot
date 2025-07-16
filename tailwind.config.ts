@@ -121,6 +121,25 @@ export default {
                 opacity: 0.8,
               },
             },
+            table: {
+              width: '100%',
+              borderCollapse: 'collapse',
+            },
+            'thead tr': {
+              borderBottomWidth: '1px',
+              borderBottomColor: theme('colors.border'),
+            },
+            'tbody tr': {
+              borderBottomWidth: '1px',
+              borderBottomColor: theme('colors.border'),
+            },
+            th: {
+              padding: theme('spacing.2'),
+              textAlign: 'left',
+            },
+            td: {
+              padding: theme('spacing.2'),
+            },
           },
         },
       }),

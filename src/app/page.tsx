@@ -47,23 +47,23 @@ const advantages = [
 
 const solutions = {
   plugAndPlay: [
-    { title: 'Smerigliatura', image: 'https://placehold.co/600x400.png', hint: 'grinding robot' },
-    { title: 'Saldatura', image: 'https://placehold.co/600x400.png', hint: 'welding robot' },
-    { title: 'Avvitatura', image: 'https://placehold.co/600x400.png', hint: 'screwing robot' },
+    { title: 'Smerigliatura', image: 'https://marcog340.sg-host.com/wp-content/uploads/2024/06/soluzioni-smerigliatura.jpg', hint: 'grinding robot' },
+    { title: 'Saldatura', image: 'https://marcog340.sg-host.com/wp-content/uploads/2024/06/soluzioni-saldatura.jpg', hint: 'welding robot' },
+    { title: 'Avvitatura', image: 'https://marcog340.sg-host.com/wp-content/uploads/2024/06/soluzioni-avvitatura.jpg', hint: 'screwing robot' },
   ],
   nonPlugAndPlay: [
-    { title: 'Asservimento Macchine', image: 'https://placehold.co/600x400.png', hint: 'machine tending' },
-    { title: 'Controllo Qualità', image: 'https://placehold.co/600x400.png', hint: 'quality control robot' },
-    { title: 'Packaging e Pallettizzazione', image: 'https://placehold.co/600x400.png', hint: 'packaging robot' },
-    { title: 'Assemblaggio', image: 'https://placehold.co/600x400.png', hint: 'assembly robot' },
-    { title: 'Incollaggio e Fissaggio', image: 'https://placehold.co/600x400.png', hint: 'gluing robot' },
-    { title: 'Pick & Place', image: 'https://placehold.co/600x400.png', hint: 'pick place robot' },
+    { title: 'Asservimento Macchine', image: 'https://marcog340.sg-host.com/wp-content/uploads/2024/06/soluzioni-asservimento-macchine.jpg', hint: 'machine tending' },
+    { title: 'Controllo Qualità', image: 'https://marcog340.sg-host.com/wp-content/uploads/2024/06/soluzioni-controllo-qualita.jpg', hint: 'quality control robot' },
+    { title: 'Packaging e Pallettizzazione', image: 'https://marcog340.sg-host.com/wp-content/uploads/2024/06/soluzioni-packaging-e-pallettizzazione.jpg', hint: 'packaging robot' },
+    { title: 'Assemblaggio', image: 'https://marcog340.sg-host.com/wp-content/uploads/2024/06/soluzioni-assemblaggio.jpg', hint: 'assembly robot' },
+    { title: 'Incollaggio e Fissaggio', image: 'https://marcog340.sg-host.com/wp-content/uploads/2024/06/soluzioni-incollaggio-e-fissaggio.jpg', hint: 'gluing robot' },
+    { title: 'Pick & Place', image: 'https://marcog340.sg-host.com/wp-content/uploads/2024/06/soluzioni-pick-place.jpg', hint: 'pick place robot' },
   ],
   other: [
-      { title: 'Sistemi di visione', image: 'https://placehold.co/600x400.png', hint: 'vision systems' },
-      { title: 'Marcatura laser', image: 'https://placehold.co/600x400.png', hint: 'laser marking' },
-      { title: 'Isole robotizzate personalizzate', image: 'https://placehold.co/600x400.png', hint: 'robotic cells' },
-      { title: 'Software', image: 'https://placehold.co/600x400.png', hint: 'industrial software' },
+      { title: 'Sistemi di visione', image: 'https://marcog340.sg-host.com/wp-content/uploads/2024/06/soluzioni-sistemi-di-visione.jpg', hint: 'vision systems' },
+      { title: 'Marcatura laser', image: 'https://marcog340.sg-host.com/wp-content/uploads/2024/06/soluzioni-marcatura-laser.jpg', hint: 'laser marking' },
+      { title: 'Isole robotizzate personalizzate', image: 'https://marcog340.sg-host.com/wp-content/uploads/2024/06/soluzioni-isole-robotizzate-personalizzate.jpg', hint: 'robotic cells' },
+      { title: 'Software', image: 'https://marcog340.sg-host.com/wp-content/uploads/2024/06/soluzioni-software.jpg', hint: 'industrial software' },
   ]
 };
 
@@ -402,7 +402,7 @@ function SolutionCategory({ title, solutions, onSolutionClick }: SolutionCategor
           <Card key={solution.title} className="group overflow-hidden rounded-xl shadow-lg border-2 border-transparent hover:border-primary hover:shadow-2xl transition-all duration-300 cursor-pointer" onClick={() => onSolutionClick(solution.title)}>
             <CardContent className="p-0">
               <div className="relative h-56">
-                <Image src={solution.image} alt={solution.title} fill objectFit="cover" className="group-hover:scale-105 transition-transform duration-300" data-ai-hint={solution.hint}/>
+                <Image src={solution.image} alt={solution.title} fill style={{objectFit: 'cover'}} className="group-hover:scale-105 transition-transform duration-300" data-ai-hint={solution.hint}/>
               </div>
               <div className="p-6 bg-white">
                 <h4 className="font-headline text-xl font-semibold text-gray-800">{solution.title}</h4>
