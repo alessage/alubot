@@ -48,6 +48,7 @@ export async function getResponse(
     let displayInstruction: any = null; 
     let shouldCaptureLead = false;
     let configuration: Record<string, string> | undefined = undefined;
+    let hasExplicitDisplayInstruction = false;
 
     if (Array.isArray(trace)) {
       for (const item of trace) {
@@ -62,6 +63,7 @@ export async function getResponse(
         }
         if (item.type === 'setV2') {
            if (item.payload?.display) {
+             hasExplicitDisplayInstruction = true; // Mark that we have an instruction
              const displayData = item.payload.display;
              // Handle cases where 'display' might be a stringified JSON
              if (typeof displayData === 'string') {
@@ -96,15 +98,12 @@ export async function getResponse(
       }
     }
     
-    // Fallback if no display instruction is received from Voiceflow.
-    // The agent will decide if the bot's text response warrants rich content.
     if (!displayInstruction) {
         displayInstruction = { type: 'text', text: textResponse }; 
     }
 
     const source: Message['source'] = 'voiceflow';
 
-    // This is the BASE content, derived ONLY from Voiceflow.
     const finalContent: DisplayContentOutput = {
       contentType: displayInstruction.type || 'text',
       contentUrl: displayInstruction.url,
@@ -115,9 +114,8 @@ export async function getResponse(
       configuration: configuration,
     };
 
-    // If Agent Mode is on, call Genkit to enrich the content.
-    // Genkit's role is to add mainPageContent and contextualContent based on Voiceflow's instructions.
-    if (isAgentMode) {
+    // CRITICAL FIX: Only call Genkit if Agent Mode is on AND there's an explicit instruction from Voiceflow.
+    if (isAgentMode && hasExplicitDisplayInstruction) {
         try {
             const genkitResult = await displayContent({
                 userInput: message,
@@ -127,7 +125,6 @@ export async function getResponse(
             
             console.log('--- Contenuto arricchito da Genkit ---', genkitResult);
             
-            // Merge Genkit's rich content into our final object
             if (genkitResult) {
                 if (genkitResult.mainPageContent) {
                     finalContent.mainPageContent = genkitResult.mainPageContent;
@@ -135,14 +132,12 @@ export async function getResponse(
                 if (genkitResult.contextualContent) {
                     finalContent.contextualContent = genkitResult.contextualContent;
                 }
-                // Genkit can also pass through or add to the configuration
                 if (genkitResult.configuration) {
                     finalContent.configuration = {...(finalContent.configuration || {}), ...genkitResult.configuration};
                 }
             }
         } catch (genkitError) {
             console.error("Errore nel flow di Genkit 'displayContent':", genkitError);
-            // Don't crash the app, just log the error and proceed with Voiceflow's base content
         }
     }
     

@@ -154,32 +154,34 @@ export default function Home() {
   }, [handleSendMessage, messages.length]);
 
   const handleConfiguratorClick = () => {
+    // If chat is empty, send a hidden message to start the conversation.
+    // Otherwise, just open the chat.
     if (messages.length === 0) {
-      // This message will trigger the default welcome flow in Voiceflow
       handleSendMessage('start_conversation', true);
     }
     setIsChatOpen(true);
   };
   
   const handleSolutionClick = (solutionTitle: string) => {
-    setIsChatOpen(true);
     const message = `Vorrei maggiori informazioni sulla soluzione: ${solutionTitle}`;
     // If chat is empty, send a hidden message to start the conversation
+    // Otherwise, just send the message.
     if (messages.length === 0) {
       handleSendMessage(message, true);
     } else {
       handleSendMessage(message);
     }
+    setIsChatOpen(true);
   };
 
   const handleSupportClick = () => {
-    setIsChatOpen(true);
     handleContextualStart('Ho bisogno di assistenza tecnica');
+    setIsChatOpen(true);
   };
 
   const handleAdvantageClick = (advantageTitle: string) => {
-    setIsChatOpen(true);
     handleContextualStart(`Potresti darmi più dettagli sul vantaggio "${advantageTitle}"?`);
+    setIsChatOpen(true);
   };
   
   const handleClearChat = () => {
