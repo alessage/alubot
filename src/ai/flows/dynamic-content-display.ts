@@ -16,7 +16,7 @@ import {z} from 'genkit';
 const DisplayContentInputSchema = z.object({
   userInput: z.string().describe('The original user input for context.'),
   voiceflowText: z.string().describe("The raw text response from Voiceflow, which is already being displayed in the chat panel."),
-  displayInstruction: z.any().describe("A JSON object from Voiceflow with explicit instructions on what to display. This is the primary driver for content generation."),
+  displayInstruction: z.any().describe("A JSON object from Voiceflow OR the text from the bot's response. This is the primary driver for content generation. Your job is to interpret this instruction and generate the appropriate rich content."),
 });
 export type DisplayContentInput = z.infer<typeof DisplayContentInputSchema>;
 
@@ -49,7 +49,7 @@ You have two canvases to work with:
 2.  **'contextualContent'**: For BRIEF, CONCISE, and VISUAL content inside the modal's contextual area.
 
 **CRITICAL RULES:**
-1.  **OBEY THE 'displayInstruction'**: This is your primary command. The 'userInput' and 'voiceflowText' are for context only.
+1.  **OBEY THE 'displayInstruction'**: This is your primary command. The 'userInput' and 'voiceflowText' are for context only. If the instruction is a simple string, interpret it to generate the most useful content (e.g., if it mentions a product, create a product sheet).
 2.  **DO NOT REPEAT THE CHAT TEXT**: Your content must be a rich, supplementary EXPANSION, not a rephrasing of the chat.
 3.  **CHOOSE THE RIGHT CANVAS**:
     -   Detailed, expansive content requested by the instruction goes to 'mainPageContent'.
@@ -74,16 +74,16 @@ You have two canvases to work with:
   "contextualContent": "<div class='p-4 rounded-lg bg-secondary'><h4 class='font-bold text-secondary-foreground'>Vantaggi Principali</h4><div class='grid grid-cols-2 gap-4 mt-2'><div class='text-sm'><h5 class='font-semibold'>Smerigliatura</h5><ul class='list-disc pl-5 text-muted-foreground'><li>Qualità costante</li><li>Velocità</li><li>Sicurezza operatore</li></ul></div><div class='text-sm'><h5 class='font-semibold'>Saldatura</h5><ul class='list-disc pl-5 text-muted-foreground'><li>Precisione</li><li>Ripetibilità</li><li>Flessibilità</li></ul></div></div></div>"
 }
 ---
-**Example Scenario 2: Product Datasheet Request**
+**Example Scenario 2: Product Datasheet Request (via interpretation)**
 
-**INPUT FROM SYSTEM (Voiceflow has identified a product request):**
+**INPUT FROM SYSTEM (Voiceflow did NOT send a specific instruction, so we use its text):**
 {
   "userInput": "Mostrami la scheda tecnica del cobot UR10e",
   "voiceflowText": "Certamente, ecco i dettagli del cobot UR10e.",
-  "displayInstruction": "{\\"type\\": \\"product_info\\", \\"product\\": \\"UR10e\\"}"
+  "displayInstruction": "{\\"type\\":\\"text\\",\\"text\\":\\"Certamente, ecco i dettagli del cobot UR10e.\\"}"
 }
 
-**YOUR EXPECTED OUTPUT (You build a full product sheet based on the 'product_info' instruction):**
+**YOUR EXPECTED OUTPUT (You interpret the text and build a full product sheet):**
 {
   "mainPageContent": "<div><h2 class='text-3xl font-bold mb-4'>Cobot Universal Robots UR10e</h2><div class='grid md:grid-cols-2 gap-8'><div class='space-y-4'><p class='text-muted-foreground'>L'UR10e è un cobot straordinariamente versatile con un'ampia portata di 1300 mm e una capacità di carico di 12.5 kg. Questo lo rende ideale per un'ampia gamma di applicazioni, tra cui asservimento macchine, pallettizzazione e imballaggio. La sua ampia sfera di lavoro massimizza l'efficienza in aree di lavoro estese.</p><a href='#' class='inline-flex items-center text-primary font-semibold'>Scarica il PDF completo &rarr;</a></div><div><img src='https://marcog340.sg-host.com/wp-content/uploads/2024/02/ur10e.png' alt='Cobot UR10e' class='w-full h-auto rounded-lg shadow-md' /></div></div><div class='mt-8'><h3 class='text-xl font-bold mb-4'>Specifiche Tecniche</h3><table class='w-full text-left border-collapse'><thead><tr class='border-b'><th class='py-2'>Caratteristica</th><th class='py-2'>Valore</th></tr></thead><tbody><tr class='border-b'><td class='py-2 text-muted-foreground'>Sbraccio</td><td class='font-medium'>1300 mm</td></tr><tr class='border-b'><td class='py-2 text-muted-foreground'>Carico Utile</td><td class='font-medium'>12.5 kg</td></tr><tr class='border-b'><td class='py-2 text-muted-foreground'>Ingombro</td><td class='font-medium'>Ø 190 mm</td></tr><tr class='border-b'><td class='py-2 text-muted-foreground'>Peso</td><td class='font-medium'>33.5 kg</td></tr></tbody></table></div></div>"
 }
@@ -92,7 +92,7 @@ You have two canvases to work with:
 **CURRENT REQUEST:**
 - **User's Input (for context):** "{{userInput}}"
 - **Chatbot's Text (for context):** "{{voiceflowText}}"
-- **Primary Command (from Voiceflow):** {{{displayInstruction}}}
+- **Primary Command (from Voiceflow, interpret this):** {{{displayInstruction}}}
 
 Generate your rich, supplementary HTML content now, based on the Primary Command.
 `,

@@ -97,8 +97,9 @@ export async function getResponse(
     }
     
     // Fallback if no display instruction is received from Voiceflow
+    // We use the bot's text response as the instruction for Genkit.
     if (!displayInstruction) {
-        displayInstruction = { type: 'text' }; // Default to simple text display
+        displayInstruction = { type: 'text', text: textResponse }; 
     }
 
     const source: Message['source'] = 'voiceflow';
