@@ -50,11 +50,8 @@ export async function getResponse(
 
     if (Array.isArray(trace)) {
       for (const item of trace) {
-        if (item.type === 'text') {
-          // Correctly concatenate all text parts from the payload
-          if (item.payload?.message) {
+        if (item.type === 'text' && item.payload?.message) {
             textResponse += item.payload.message + '\n';
-          }
         }
         if (item.type === 'choice') {
           buttons = (item.payload?.buttons || []).map((btn: any) => ({
@@ -98,15 +95,13 @@ export async function getResponse(
     
     let source: Message['source'] = 'voiceflow';
     
-    // Initialize finalContent with basic Voiceflow data
     const finalContent: DisplayContentOutput = {
-      contentType: 'text', // Default content type
+      contentType: 'text',
       chatResponse: textResponse,
       shouldCaptureLead: shouldCaptureLead,
       configuration: configuration,
     };
 
-    // If Voiceflow provided a display instruction, use it.
     if (displayInstruction) {
       finalContent.contentType = displayInstruction?.type || 'text';
       finalContent.contentUrl = displayInstruction?.url;
@@ -114,8 +109,6 @@ export async function getResponse(
       finalContent.slideNumber = typeof displayInstruction?.slideNumber === 'number' ? displayInstruction.slideNumber : undefined;
     }
 
-
-    // Call Genkit ONLY if agent mode is active AND there is an explicit instruction from Voiceflow.
     if (isAgentMode && displayInstruction) {
         try {
             const genkitResult = await displayContent({
@@ -127,13 +120,12 @@ export async function getResponse(
             console.log('--- Contenuto arricchito da Genkit ---', genkitResult);
             
             if (genkitResult && Object.keys(genkitResult).length > 0) {
+                source = 'genkit'; // Set source to genkit only if it returns something
                 if (genkitResult.mainPageContent) {
                     finalContent.mainPageContent = genkitResult.mainPageContent;
-                    source = 'genkit';
                 }
                 if (genkitResult.contextualContent) {
                     finalContent.contextualContent = genkitResult.contextualContent;
-                    source = 'genkit';
                 }
                 if (genkitResult.configuration) {
                     finalContent.configuration = {...(finalContent.configuration || {}), ...genkitResult.configuration};
