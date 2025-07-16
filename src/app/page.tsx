@@ -2,7 +2,7 @@
 import { useState, useCallback, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardTitle } from '@/components/ui/card';
-import { CheckCircle, ArrowRight, Wrench, BrainCircuit, Settings, PanelRight, History, Bot, Trash2 } from 'lucide-react';
+import { CheckCircle, ArrowRight, Wrench, BrainCircuit, Settings, PanelRight, History, Bot, Trash2, MessageSquare } from 'lucide-react';
 import { Configurator } from "@/components/configurator";
 import Image from 'next/image';
 import {
@@ -69,7 +69,7 @@ const solutions = {
 
 const DEFAULT_CONTENT: DisplayContentOutput = {
     contentType: 'text',
-    chatResponse: '', // Start with no chat response, will be populated by the first message
+    chatResponse: '',
 };
 
 const genId = () => Date.now().toString(36) + Math.random().toString(36).substring(2);
@@ -101,7 +101,7 @@ export default function Home() {
     if (!text.trim()) return;
 
     const userMessage: Message = { id: genId(), sender: 'user', text, isHidden };
-    // Only add user message to history if it's not hidden
+    
     if (!isHidden) {
       setMessages(prev => [...prev, userMessage]);
     }
@@ -119,7 +119,9 @@ export default function Home() {
         source: source,
       };
       
-      if (messages.length === 0 && isHidden) {
+      if (isHidden) {
+          // If the user message was hidden, we replace the history with the bot response
+          // This is used for the very first message to start the conversation
           setMessages([botMessage]);
       } else {
           setMessages(prev => [...prev, botMessage]);
@@ -138,40 +140,44 @@ export default function Home() {
     } finally {
       setIsBotTyping(false);
     }
-  }, [sessionId, setMessages, isAgentModeEnabled, messages.length]);
+  }, [sessionId, setMessages, isAgentModeEnabled]);
 
-  const handleContextualStart = useCallback((message: string, isHidden: boolean = false) => {
+  const handleContextualStart = useCallback((message: string) => {
     if (!isChatOpen) {
       setIsChatOpen(true);
     }
-    // If chat is empty, send the first message (can be hidden)
+    // Only send an initial message if the chat is empty.
+    // This starts the conversation.
     if(messages.length === 0) {
-        handleSendMessage(message, isHidden);
-    } else if (!isHidden) { // If chat is already open, just send a regular message
-        handleSendMessage(message, false);
+        handleSendMessage(message, true); // Hidden message to kickstart the flow
     }
   }, [isChatOpen, handleSendMessage, messages.length]);
 
+  const handleConfiguratorClick = () => {
+    if (messages.length === 0) {
+      // This message will trigger the default welcome flow in Voiceflow
+      handleSendMessage('start_conversation', true);
+    }
+    setIsChatOpen(true);
+  };
+  
   const handleSolutionClick = (solutionTitle: string) => {
-    handleContextualStart(`Vorrei maggiori informazioni sulla soluzione: ${solutionTitle}`);
+    setIsChatOpen(true);
+    handleSendMessage(`Vorrei maggiori informazioni sulla soluzione: ${solutionTitle}`);
   };
 
   const handleSupportClick = () => {
-    handleContextualStart('Ho bisogno di assistenza tecnica');
+    setIsChatOpen(true);
+    handleSendMessage('Ho bisogno di assistenza tecnica');
   };
 
-  const handleConfiguratorClick = () => {
-    // This message will trigger the default welcome flow in Voiceflow
-    handleContextualStart('start_conversation', true);
-  };
-  
   const handleAdvantageClick = (advantageTitle: string) => {
-    handleContextualStart(`Potresti darmi più dettagli sul vantaggio "${advantageTitle}"?`);
+    setIsChatOpen(true);
+    handleSendMessage(`Potresti darmi più dettagli sul vantaggio "${advantageTitle}"?`);
   };
   
   const handleClearChat = () => {
     clearChat();
-    // Also reset the dynamic content to the default welcome state
     setDynamicContent(DEFAULT_CONTENT);
   };
 
@@ -179,13 +185,15 @@ export default function Home() {
   const ChatContent = chatViewMode === 'modal' ? DialogContent : SheetContent;
 
   const onOpenChange = (isOpen: boolean) => {
+    // If we are opening the chat and it's empty, trigger the welcome message
     if (isOpen && messages.length === 0) {
-        handleConfiguratorClick();
+        handleSendMessage('start_conversation', true);
     }
     setIsChatOpen(isOpen);
   };
 
   const showMainPageDynamicContent = isAgentModeEnabled && dynamicContent.mainPageContent;
+  const isConversationStarted = messages.length > 0;
 
   return (
     <main className="bg-white">
@@ -317,8 +325,16 @@ export default function Home() {
           Integrare la robotica nella produzione può sembrare un processo lungo e complesso: quale soluzione scegliere? Quali accessori servono? Chi si occupa dell’installazione e della sicurezza?
           </p>
           <div className="mt-8 flex justify-center gap-4">
-            <Button size="lg" onClick={() => onOpenChange(true)} className="rounded-full">
-              <BrainCircuit className="mr-2" /> Configura la tua Soluzione
+            <Button size="lg" onClick={handleConfiguratorClick} className="rounded-full">
+              {isConversationStarted ? (
+                <>
+                  <MessageSquare className="mr-2" /> Prosegui la tua configurazione
+                </>
+              ) : (
+                <>
+                  <BrainCircuit className="mr-2" /> Configura la tua Soluzione
+                </>
+              )}
             </Button>
             <Button size="lg" variant="outline" onClick={handleSupportClick} className="rounded-full">
               <Wrench className="mr-2" /> Richiedi Supporto
@@ -370,8 +386,8 @@ export default function Home() {
           <p className="mt-4 max-w-xl mx-auto text-lg text-gray-600">
             Scegli il nostro configuratore o parla con un nostro esperto per creare la soluzione su misura per te.
           </p>
-          <Button size="lg" className="mt-8 rounded-full" onClick={() => onOpenChange(true)}>
-            Vai al configuratore <ArrowRight className="ml-2" />
+          <Button size="lg" className="mt-8 rounded-full" onClick={handleConfiguratorClick}>
+            {isConversationStarted ? 'Vai alla configurazione' : 'Vai al configuratore'} <ArrowRight className="ml-2" />
           </Button>
         </div>
       </section>
@@ -450,3 +466,5 @@ function MainPageDynamicContent({ content }: { content: string }) {
     </section>
   )
 }
+
+    
