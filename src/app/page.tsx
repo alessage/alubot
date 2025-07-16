@@ -118,7 +118,7 @@ export default function Home() {
         shouldCaptureLead: content.shouldCaptureLead,
         source: source,
       };
-      // For the very first message, replace the history instead of appending
+      
       if (messages.length === 0 && isHidden) {
           setMessages([botMessage]);
       } else {
