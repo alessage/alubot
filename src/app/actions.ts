@@ -101,26 +101,21 @@ export async function getResponse(
       shouldCaptureLead: shouldCaptureLead,
       configuration: configuration,
     };
+    
+    const hasExplicitDisplayInstruction = displayInstruction !== null;
 
-    if (displayInstruction) {
-      finalContent.contentType = displayInstruction?.type || 'text';
-      finalContent.contentUrl = displayInstruction?.url;
-      finalContent.contentText = displayInstruction?.html || displayInstruction?.text;
-      finalContent.slideNumber = typeof displayInstruction?.slideNumber === 'number' ? displayInstruction.slideNumber : undefined;
-    }
-
-    if (isAgentMode && displayInstruction) {
+    if (isAgentMode && hasExplicitDisplayInstruction) {
         try {
             const genkitResult = await displayContent({
                 userInput: message,
                 voiceflowText: textResponse,
-                displayInstruction: displayInstruction,
+                displayInstruction: displayInstruction || textResponse,
             });
             
             console.log('--- Contenuto arricchito da Genkit ---', genkitResult);
             
             if (genkitResult && Object.keys(genkitResult).length > 0) {
-                source = 'genkit'; // Set source to genkit only if it returns something
+                source = 'genkit';
                 if (genkitResult.mainPageContent) {
                     finalContent.mainPageContent = genkitResult.mainPageContent;
                 }
@@ -134,6 +129,14 @@ export async function getResponse(
         } catch (genkitError) {
             console.error("Errore nel flow di Genkit 'displayContent':", genkitError);
         }
+    }
+    
+    // Fill the rest of the finalContent based on the (potentially enriched) data
+    if(displayInstruction) {
+      finalContent.contentType = displayInstruction.type || 'text';
+      finalContent.contentUrl = displayInstruction.url;
+      finalContent.contentText = displayInstruction.html || displayInstruction.text;
+      finalContent.slideNumber = typeof displayInstruction.slideNumber === 'number' ? displayInstruction.slideNumber : undefined;
     }
     
     console.log('--- Contenuto finale inviato al frontend ---', finalContent);
