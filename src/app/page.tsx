@@ -143,15 +143,15 @@ export default function Home() {
   }, [sessionId, setMessages, isAgentModeEnabled]);
 
   const handleContextualStart = useCallback((message: string) => {
-    if (!isChatOpen) {
-      setIsChatOpen(true);
-    }
+    setIsChatOpen(true);
     // Only send an initial message if the chat is empty.
-    // This starts the conversation.
     if(messages.length === 0) {
         handleSendMessage(message, true); // Hidden message to kickstart the flow
+    } else {
+        // If chat is not empty, just send the message normally.
+        handleSendMessage(message);
     }
-  }, [isChatOpen, handleSendMessage, messages.length]);
+  }, [handleSendMessage, messages.length]);
 
   const handleConfiguratorClick = () => {
     if (messages.length === 0) {
@@ -163,17 +163,23 @@ export default function Home() {
   
   const handleSolutionClick = (solutionTitle: string) => {
     setIsChatOpen(true);
-    handleSendMessage(`Vorrei maggiori informazioni sulla soluzione: ${solutionTitle}`);
+    const message = `Vorrei maggiori informazioni sulla soluzione: ${solutionTitle}`;
+    // If chat is empty, send a hidden message to start the conversation
+    if (messages.length === 0) {
+      handleSendMessage(message, true);
+    } else {
+      handleSendMessage(message);
+    }
   };
 
   const handleSupportClick = () => {
     setIsChatOpen(true);
-    handleSendMessage('Ho bisogno di assistenza tecnica');
+    handleContextualStart('Ho bisogno di assistenza tecnica');
   };
 
   const handleAdvantageClick = (advantageTitle: string) => {
     setIsChatOpen(true);
-    handleSendMessage(`Potresti darmi più dettagli sul vantaggio "${advantageTitle}"?`);
+    handleContextualStart(`Potresti darmi più dettagli sul vantaggio "${advantageTitle}"?`);
   };
   
   const handleClearChat = () => {
@@ -183,14 +189,6 @@ export default function Home() {
 
   const ChatContainer = chatViewMode === 'modal' ? Dialog : Sheet;
   const ChatContent = chatViewMode === 'modal' ? DialogContent : SheetContent;
-
-  const onOpenChange = (isOpen: boolean) => {
-    // If we are opening the chat and it's empty, trigger the welcome message
-    if (isOpen && messages.length === 0) {
-        handleSendMessage('start_conversation', true);
-    }
-    setIsChatOpen(isOpen);
-  };
 
   const showMainPageDynamicContent = isAgentModeEnabled && dynamicContent.mainPageContent;
   const isConversationStarted = messages.length > 0;
@@ -392,7 +390,7 @@ export default function Home() {
         </div>
       </section>
       
-      <ChatContainer open={isChatOpen} onOpenChange={onOpenChange}>
+      <ChatContainer open={isChatOpen} onOpenChange={setIsChatOpen}>
         <ChatContent 
             className={cn(
                 'p-0 border-0',
@@ -466,5 +464,3 @@ function MainPageDynamicContent({ content }: { content: string }) {
     </section>
   )
 }
-
-    
