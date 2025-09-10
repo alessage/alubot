@@ -20,7 +20,7 @@ const navLinks = [
   { name: 'Settori' },
   { name: 'Servizi' },
   { name: 'Risorse e Formazione', dropdown: true },
-  { name: 'Contatti' },
+  // { name: 'Contatti' },
 ];
 
 
